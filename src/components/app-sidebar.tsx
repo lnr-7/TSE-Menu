@@ -1,19 +1,43 @@
 "use client";
 
-import Link from "next/link";
-import { Home, Trash2, BookOpen, Truck, ChefHat } from "lucide-react";
+import { Home, Trash2, ChefHat, Package, Plus, Truck, BookOpen } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import type { Department } from "@/lib/types";
 
-const WASTAGE_URL = process.env.NEXT_PUBLIC_WASTAGE_URL ?? "http://localhost:3001";
+interface SidebarLink {
+  label: string;
+  icon: LucideIcon;
+  hash: string;
+}
 
-const links = [
-  { href: "#", label: "Dashboard", icon: Home, internal: true },
-  { href: "#yield", label: "Yield Estimation", icon: ChefHat, internal: true },
-  { href: `${WASTAGE_URL}/dashboard`, label: "Wastage", icon: Trash2, internal: false },
-  { href: `${WASTAGE_URL}/master`, label: "Recipes", icon: BookOpen, internal: false },
-  { href: "#request-stock", label: "Request Stock", icon: Truck, internal: true },
-];
+const LINKS_BY_DEPT: Record<Department, SidebarLink[]> = {
+  sales: [
+    { label: "Dashboard", icon: Home, hash: "" },
+    { label: "New Event", icon: Plus, hash: "#new" },
+    { label: "Wastage", icon: Trash2, hash: "#wastage" },
+  ],
+  kitchen_production: [
+    { label: "Dashboard", icon: Home, hash: "" },
+    { label: "Yield Estimation", icon: ChefHat, hash: "#yield" },
+    { label: "Recipes", icon: BookOpen, hash: "#recipes" },
+  ],
+  stores: [
+    { label: "Dashboard", icon: Home, hash: "" },
+    { label: "Stock", icon: Package, hash: "#stock" },
+    { label: "Requests", icon: Truck, hash: "#requests" },
+  ],
+};
 
-export function AppSidebar() {
+export function AppSidebar({ department }: { department: Department }) {
+  const links = LINKS_BY_DEPT[department] ?? [];
+
+  function go(hash: string) {
+    if (typeof window === "undefined") return;
+    const url = window.location.pathname + hash;
+    window.history.replaceState(null, "", url);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
+
   return (
     <aside
       className="group hidden md:flex md:fixed md:top-0 md:bottom-0 md:left-0 md:z-40 w-16 hover:w-56 flex-col
@@ -27,27 +51,18 @@ export function AppSidebar() {
       </div>
 
       <nav className="flex-1 px-2 mt-4 space-y-1">
-        {links.map(({ href, label, icon: Icon, internal }) => {
-          const cls =
-            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-muted transition whitespace-nowrap";
-          const content = (
-            <>
-              <Icon size={18} className="flex-shrink-0" />
-              <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 delay-75">
-                {label}
-              </span>
-            </>
-          );
-          return internal ? (
-            <a key={label} href={href} className={cls}>
-              {content}
-            </a>
-          ) : (
-            <Link key={label} href={href} target="_blank" rel="noopener" className={cls}>
-              {content}
-            </Link>
-          );
-        })}
+        {links.map(({ label, icon: Icon, hash }) => (
+          <button
+            key={label}
+            onClick={() => go(hash)}
+            className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-muted transition whitespace-nowrap cursor-pointer text-left"
+          >
+            <Icon size={18} className="flex-shrink-0" />
+            <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 delay-75">
+              {label}
+            </span>
+          </button>
+        ))}
       </nav>
 
       <div className="p-3 border-t border-border">

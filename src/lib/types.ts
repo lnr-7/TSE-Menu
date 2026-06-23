@@ -10,15 +10,7 @@ export const loginSchema = z.object({
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 
-export type Department =
-  | "sales"
-  | "kitchen_production"
-  | "services"
-  | "stores"
-  | "logistics"
-  | "management"
-  | "hr"
-  | "technical_admin";
+export type Department = "sales" | "kitchen_production" | "stores";
 
 export interface StaffUser {
   id: string;
@@ -50,41 +42,11 @@ export const DEPARTMENT_CONFIG: Record<
     accent: "#EF9700",
     icon: "ChefHat",
   },
-  services: {
-    label: "Services",
-    slug: "services",
-    accent: "#A76D12",
-    icon: "Users",
-  },
   stores: {
     label: "Stores",
     slug: "stores",
     accent: "#27AE60",
     icon: "Package",
-  },
-  logistics: {
-    label: "Logistics",
-    slug: "logistics",
-    accent: "#3498DB",
-    icon: "Truck",
-  },
-  management: {
-    label: "Management",
-    slug: "management",
-    accent: "#D4A017",
-    icon: "BarChart3",
-  },
-  hr: {
-    label: "Human Resources",
-    slug: "hr",
-    accent: "#1ABC9C",
-    icon: "UserCheck",
-  },
-  technical_admin: {
-    label: "Technical Admin",
-    slug: "technical",
-    accent: "#8E44AD",
-    icon: "Shield",
   },
 };
 

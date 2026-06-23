@@ -63,7 +63,7 @@ export function DashboardShell({ slug, children }: DashboardShellProps) {
 
   return (
     <div className="min-h-screen flex flex-col bg-background md:pl-16">
-      <AppSidebar />
+      <AppSidebar department={user.department} />
       <header
         className={`fixed top-0 left-0 right-0 md:left-16 z-30 border-b transition-transform duration-300 ease-in-out ${
           headerVisible ? "translate-y-0" : "-translate-y-full"
