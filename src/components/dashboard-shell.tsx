@@ -47,15 +47,24 @@ export function DashboardShell({ slug, children }: DashboardShellProps) {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="sticky top-0 z-50 bg-brand-brown dark:bg-card border-b border-border">
-        <div className="max-w-[1400px] mx-auto w-full flex items-center justify-between px-6 py-3">
+      <header
+        className="sticky top-0 z-50 border-b"
+        style={{
+          backgroundColor: "var(--header)",
+          color: "var(--header-foreground)",
+          borderColor: "var(--header-border)",
+        }}
+      >
+        <div className="max-w-[1400px] mx-auto w-full flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg bg-brand-brown flex items-center justify-center overflow-hidden">
+            <div className="w-11 h-11 rounded-xl bg-white/8 ring-1 ring-white/10 flex items-center justify-center overflow-hidden p-1.5">
               <TseLogo size={32} showText={false} />
             </div>
             <div>
-              <h1 className="text-sm font-semibold text-white dark:text-foreground">{config.label}</h1>
-              <span className="text-[10px] text-white/60 dark:text-muted-foreground tracking-widest uppercase">
+              <h1 className="font-heading text-lg italic leading-tight" style={{ color: "var(--header-foreground)" }}>
+                {config.label}
+              </h1>
+              <span className="text-[10px] tracking-[0.2em] uppercase opacity-60">
                 The Steam Engine
               </span>
             </div>
@@ -64,23 +73,19 @@ export function DashboardShell({ slug, children }: DashboardShellProps) {
           <div className="flex items-center gap-3">
             <button
               onClick={toggle}
-              className="p-2 rounded-lg border border-white/20 dark:border-border hover:bg-white/10 dark:hover:bg-muted transition-colors cursor-pointer"
+              className="p-2.5 rounded-lg ring-1 ring-white/15 hover:bg-white/8 transition-colors cursor-pointer"
               aria-label="Toggle theme"
             >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4 text-white/70 dark:text-muted-foreground" />
-              ) : (
-                <Moon className="h-4 w-4 text-white/70" />
-              )}
+              {theme === "dark" ? <Sun className="h-4 w-4 opacity-80" /> : <Moon className="h-4 w-4 opacity-80" />}
             </button>
 
-            <div className="hidden sm:flex items-center gap-2.5 pl-3 border-l border-white/20 dark:border-border">
-              <div className="w-8 h-8 rounded-full bg-brand/20 flex items-center justify-center">
-                <span className="text-xs font-semibold text-brand-light">{initials}</span>
+            <div className="hidden sm:flex items-center gap-2.5 pl-3 ml-1 border-l border-white/15">
+              <div className="w-9 h-9 rounded-full bg-brand/25 ring-1 ring-brand/40 flex items-center justify-center">
+                <span className="text-xs font-bold" style={{ color: "#F1B53D" }}>{initials}</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-sm font-medium text-white dark:text-foreground">{user.full_name}</span>
-                <span className="text-[10px] text-white/60 dark:text-muted-foreground uppercase tracking-wider">
+                <span className="text-sm font-medium">{user.full_name}</span>
+                <span className="text-[10px] opacity-60 uppercase tracking-wider">
                   {user.role.replace("_", " ")}
                 </span>
               </div>
@@ -90,7 +95,7 @@ export function DashboardShell({ slug, children }: DashboardShellProps) {
               variant="outline"
               size="sm"
               onClick={handleLogout}
-              className="text-white/70 dark:text-muted-foreground border-white/20 dark:border-border hover:text-white hover:border-white/40 dark:hover:text-destructive dark:hover:border-destructive/30 cursor-pointer"
+              className="bg-transparent text-current opacity-80 hover:opacity-100 border-white/20 hover:border-white/40 hover:bg-white/8 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5 mr-1.5" />
               Sign Out
@@ -99,7 +104,7 @@ export function DashboardShell({ slug, children }: DashboardShellProps) {
         </div>
       </header>
 
-      <main className="flex-1 max-w-[1400px] mx-auto w-full px-6 py-8">
+      <main className="flex-1 max-w-[1400px] mx-auto w-full px-6 py-10">
         {children(user, config)}
       </main>
     </div>

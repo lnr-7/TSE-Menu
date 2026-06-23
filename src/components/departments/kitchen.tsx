@@ -21,20 +21,21 @@ export function KitchenContent() {
   return (
     <div className="space-y-10">
       {/* Tab Switcher */}
-      <div className="flex gap-1 p-1 bg-muted border border-border rounded-lg w-fit">
+      <div className="inline-flex gap-1 p-1.5 bg-muted/60 border border-border rounded-xl">
         {tabs.map((tab) => {
           const Icon = tab.icon;
+          const active = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${
-                activeTab === tab.id
-                  ? "bg-card text-foreground shadow-sm border border-border"
-                  : "text-muted-foreground hover:text-foreground"
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                active
+                  ? "bg-card text-foreground shadow-md ring-1 ring-brand/20"
+                  : "text-muted-foreground hover:text-foreground hover:bg-card/50"
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className={`h-4 w-4 ${active ? "text-brand" : ""}`} />
               {tab.label}
             </button>
           );

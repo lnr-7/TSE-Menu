@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Search, ChefHat, Scale, Users, Package, ArrowRight, X, Loader2 } from "lucide-react";
+import { Search, ChefHat, Scale, Users, Package, ArrowRight, X, Loader2, LayoutGrid } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { getPortionForCategory } from "@/lib/portion-standards";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Section } from "@/components/dashboard-panel";
+import { CategoryBrowser, type BrowseRecipe } from "@/components/kitchen/category-browser";
 
 interface Ingredient {
   name: string;
@@ -35,8 +36,25 @@ export function YieldEstimator() {
   const [actualYield, setActualYield] = useState("");
   const [searching, setSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showBrowser, setShowBrowser] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  async function loadRecipeFull(id: number) {
+    const { data } = await supabase
+      .from("recipes")
+      .select("id, item_name, menu_code, menu_category, total_yield_kg, total_cost_100pax, ingredients_json")
+      .eq("id", id)
+      .single();
+    if (data) {
+      selectRecipe(data as Recipe);
+      setShowBrowser(false);
+    }
+  }
+
+  function handleBrowseSelect(recipe: BrowseRecipe) {
+    loadRecipeFull(recipe.id);
+  }
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -118,27 +136,32 @@ export function YieldEstimator() {
 
   return (
     <div className="space-y-8">
-      {/* Search */}
-      <Section title="Search Recipe">
-        <div className="relative" ref={dropdownRef}>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => handleSearch(e.target.value)}
-              onFocus={() => results.length > 0 && setShowDropdown(true)}
-              placeholder="Type item name... e.g. Biryani, Paneer, Dal"
-              className="pl-10 pr-10 h-11"
-            />
-            {searching && (
-              <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground animate-spin" />
-            )}
-            {selected && !searching && (
-              <button onClick={clearSelection} className="absolute right-3 top-1/2 -translate-y-1/2">
-                <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-              </button>
-            )}
-          </div>
+      {showBrowser && (
+        <CategoryBrowser onSelect={handleBrowseSelect} onClose={() => setShowBrowser(false)} />
+      )}
+
+      {/* Search + Browse */}
+      <Section title="Find Recipe">
+        <div className="flex gap-2.5">
+          <div className="relative flex-1" ref={dropdownRef}>
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(e) => handleSearch(e.target.value)}
+                onFocus={() => results.length > 0 && setShowDropdown(true)}
+                placeholder="Search by item name... e.g. Biryani, Paneer, Dal"
+                className="pl-10 pr-10 h-12 text-base"
+              />
+              {searching && (
+                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground animate-spin" />
+              )}
+              {selected && !searching && (
+                <button onClick={clearSelection} className="absolute right-3 top-1/2 -translate-y-1/2">
+                  <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+                </button>
+              )}
+            </div>
 
           {showDropdown && results.length > 0 && (
             <div className="absolute z-50 w-full mt-1 bg-card border border-border rounded-lg shadow-lg max-h-64 overflow-y-auto">
@@ -170,6 +193,15 @@ export function YieldEstimator() {
               No recipes found for &ldquo;{query}&rdquo;
             </div>
           )}
+          </div>
+
+          <button
+            onClick={() => setShowBrowser(true)}
+            className="h-12 px-5 rounded-md bg-brand text-white font-medium text-sm flex items-center gap-2 hover:bg-brand-dark transition-colors cursor-pointer shrink-0 shadow-sm"
+          >
+            <LayoutGrid className="h-4 w-4" />
+            Browse Menu
+          </button>
         </div>
       </Section>
 

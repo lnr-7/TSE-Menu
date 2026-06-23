@@ -60,11 +60,14 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background relative">
-      {/* Theme toggle */}
+    <div className="min-h-screen flex items-center justify-center bg-background relative overflow-hidden">
+      {/* decorative blur */}
+      <div className="absolute -top-32 -right-32 w-96 h-96 bg-brand/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-brand-light/10 rounded-full blur-3xl pointer-events-none" />
+
       <button
         onClick={toggle}
-        className="absolute top-5 right-5 p-2.5 rounded-lg border border-border hover:bg-muted transition-colors cursor-pointer"
+        className="absolute top-5 right-5 p-2.5 rounded-lg border border-border bg-card hover:bg-muted transition-colors cursor-pointer z-10"
         aria-label="Toggle theme"
       >
         {theme === "dark" ? (
@@ -74,21 +77,24 @@ export default function LoginPage() {
         )}
       </button>
 
-      <div className="w-full max-w-[400px] px-5">
-        {/* Logo on dark pill */}
-        <div className="flex justify-center mb-10">
-          <div className="bg-brand-brown rounded-2xl px-8 py-6">
-            <TseLogo size={140} />
+      <div className="w-full max-w-[420px] px-5 relative z-10">
+        {/* Logo on dark plaque */}
+        <div className="flex justify-center mb-8">
+          <div
+            className="rounded-2xl px-10 py-7 shadow-xl"
+            style={{ background: "linear-gradient(135deg, #2A1F12 0%, #4A3422 100%)" }}
+          >
+            <TseLogo size={160} />
           </div>
         </div>
 
         {/* Form Card */}
-        <div className="bg-card border border-border rounded-xl p-8">
-          <h2 className="font-heading text-xl text-foreground text-center mb-1 italic">
+        <div className="bg-card border border-border rounded-2xl p-8 card-lift">
+          <h2 className="font-heading text-2xl text-foreground text-center mb-1 italic">
             Staff Portal
           </h2>
-          <p className="text-sm text-muted-foreground text-center mb-6">
-            Sign in to your department
+          <p className="text-sm text-muted-foreground text-center mb-7">
+            Sign in to access your department
           </p>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -100,7 +106,7 @@ export default function LoginPage() {
             )}
 
             <div className="space-y-2">
-              <Label className="text-xs font-medium text-muted-foreground">
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Username
               </Label>
               <Input
@@ -115,7 +121,7 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-medium text-muted-foreground">
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Password
               </Label>
               <div className="relative">
@@ -130,11 +136,7 @@ export default function LoginPage() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
               {errors.password && (
@@ -145,7 +147,7 @@ export default function LoginPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-11 bg-brand text-white font-semibold hover:bg-brand-dark transition-colors cursor-pointer"
+              className="w-full h-11 bg-brand text-white font-semibold hover:bg-brand-dark transition-colors cursor-pointer shadow-md shadow-brand/20"
             >
               {isSubmitting ? (
                 <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

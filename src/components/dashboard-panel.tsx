@@ -8,11 +8,11 @@ export function DashboardPanel({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-card border border-border rounded-lg">
-      <div className="px-5 py-4 border-b border-border flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+    <div className="bg-card border border-border rounded-xl card-lift overflow-hidden">
+      <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-muted/30">
+        <h3 className="text-sm font-semibold text-foreground tracking-tight">{title}</h3>
         {badge && (
-          <span className="text-[10px] font-medium text-brand uppercase tracking-wider">
+          <span className="text-[10px] font-semibold text-brand uppercase tracking-widest bg-brand/10 px-2 py-1 rounded-full">
             {badge}
           </span>
         )}
@@ -31,9 +31,12 @@ export function Section({
 }) {
   return (
     <section className="space-y-4">
-      <h3 className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-        {title}
-      </h3>
+      <div className="flex items-center gap-3">
+        <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-dark dark:text-brand-light">
+          {title}
+        </h3>
+        <div className="flex-1 h-px bg-gradient-to-r from-border to-transparent" />
+      </div>
       {children}
     </section>
   );
@@ -49,12 +52,12 @@ export function ActivityList({
       {items.map((item, i) => (
         <li
           key={i}
-          className="flex items-start gap-3 py-3 border-b border-border last:border-0"
+          className="flex items-start gap-3 py-3 border-b border-border last:border-0 last:pb-0 first:pt-0"
         >
-          <div className="w-1.5 h-1.5 rounded-full bg-brand mt-2 shrink-0" />
+          <div className="w-1.5 h-1.5 rounded-full bg-brand mt-2 shrink-0 ring-2 ring-brand/20" />
           <div className="min-w-0">
             <p className="text-sm leading-relaxed text-foreground">{item.text}</p>
-            <span className="text-xs text-muted-foreground">{item.time}</span>
+            <span className="text-xs text-muted-foreground mt-0.5 inline-block">{item.time}</span>
           </div>
         </li>
       ))}
@@ -70,14 +73,14 @@ export function DataTable({
   rows: (string | React.ReactNode)[][];
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto -mx-5 -my-5">
       <table className="w-full">
         <thead>
-          <tr>
+          <tr className="bg-muted/30">
             {headers.map((h) => (
               <th
                 key={h}
-                className="text-left text-[10px] font-medium text-muted-foreground uppercase tracking-wider px-3 py-2.5 border-b border-border"
+                className="text-left text-[10px] font-bold text-muted-foreground uppercase tracking-widest px-5 py-3 border-b border-border"
               >
                 {h}
               </th>
@@ -86,12 +89,9 @@ export function DataTable({
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className="hover:bg-muted/50 transition-colors">
+            <tr key={i} className="hover:bg-muted/40 transition-colors border-b border-border last:border-0">
               {row.map((cell, j) => (
-                <td
-                  key={j}
-                  className="px-3 py-2.5 text-sm border-b border-border"
-                >
+                <td key={j} className="px-5 py-3 text-sm text-foreground">
                   {cell}
                 </td>
               ))}
@@ -111,14 +111,14 @@ export function StatusTag({
   variant: "active" | "pending" | "urgent" | "done";
 }) {
   const styles = {
-    active: "bg-brand/10 text-brand",
-    pending: "bg-muted text-muted-foreground",
-    urgent: "bg-destructive/10 text-destructive",
-    done: "bg-muted text-foreground/60",
+    active: "bg-brand/12 text-brand ring-brand/20",
+    pending: "bg-muted text-muted-foreground ring-border",
+    urgent: "bg-destructive/12 text-destructive ring-destructive/20",
+    done: "bg-muted text-foreground/60 ring-border",
   };
   return (
     <span
-      className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide ${styles[variant]}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide ring-1 ${styles[variant]}`}
     >
       {children}
     </span>
@@ -133,9 +133,11 @@ export function QuickAction({
   label: string;
 }) {
   return (
-    <button className="flex flex-col items-center gap-2.5 p-4 rounded-lg border border-border hover:border-brand/30 hover:bg-brand/5 transition-all cursor-pointer">
-      <Icon className="h-5 w-5 text-brand" />
-      <span className="text-xs font-medium text-foreground">{label}</span>
+    <button className="group flex flex-col items-center gap-2.5 p-5 rounded-xl bg-card border border-border hover:border-brand/40 hover:bg-brand/5 hover:-translate-y-0.5 transition-all cursor-pointer card-lift">
+      <div className="w-10 h-10 rounded-lg bg-brand/10 ring-1 ring-brand/15 flex items-center justify-center group-hover:bg-brand/15 group-hover:ring-brand/30 transition-all">
+        <Icon className="h-5 w-5 text-brand" />
+      </div>
+      <span className="text-xs font-semibold text-foreground">{label}</span>
     </button>
   );
 }

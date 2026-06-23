@@ -4,49 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ── Brand Fonts (same as thesteamengine.in) ── */
-@font-face {
-  font-family: "Gotham";
-  src: url("/fonts/Gotham-Light.woff2") format("woff2");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Gotham";
-  src: url("/fonts/Gotham-Book.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Gotham";
-  src: url("/fonts/Gotham-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "GothamBold";
-  src: url("/fonts/GothamBold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "BethanyElingston";
-  src: url("/fonts/BethanyElingston-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "BethanyElingston";
-  src: url("/fonts/BethanyElingston-Italic.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
+/* ── Brand Fonts ── */
+@font-face { font-family: "Gotham"; src: url("/fonts/Gotham-Light.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Gotham"; src: url("/fonts/Gotham-Book.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Gotham"; src: url("/fonts/Gotham-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "GothamBold"; src: url("/fonts/GothamBold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "BethanyElingston"; src: url("/fonts/BethanyElingston-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "BethanyElingston"; src: url("/fonts/BethanyElingston-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 
 @theme inline {
   --color-background: var(--background);
@@ -95,88 +59,108 @@
   --color-brand-light: #F1B53D;
   --color-brand-dark: #A76D12;
   --color-brand-text: #725D2D;
-  --color-brand-brown: #6B4C3B;
+  --color-brand-brown: #4A3422;
+  --color-header: var(--header);
+  --color-header-foreground: var(--header-foreground);
+  --color-header-border: var(--header-border);
 }
 
-/* ── Light (default) ── warm cream base matching thesteamengine.in ── */
+/* ── Light: warm cream w/ depth ── */
 :root {
-  --radius: 0.5rem;
-  --background: #FEEBD1;
-  --foreground: #3D2E1C;
+  --radius: 0.625rem;
+  --background: #F5E8D0;
+  --foreground: #2A1F12;
   --card: #FFFFFF;
-  --card-foreground: #3D2E1C;
+  --card-foreground: #2A1F12;
   --popover: #FFFFFF;
-  --popover-foreground: #3D2E1C;
+  --popover-foreground: #2A1F12;
   --primary: #EF9700;
   --primary-foreground: #FFFFFF;
-  --secondary: #FDF6E9;
-  --secondary-foreground: #5C4A2E;
-  --muted: #F7F0E3;
-  --muted-foreground: #8B7355;
-  --accent: #FDF6E9;
-  --accent-foreground: #3D2E1C;
-  --destructive: #dc2626;
-  --border: #E8D5B8;
-  --input: #E8D5B8;
+  --secondary: #FBF1DB;
+  --secondary-foreground: #4A3422;
+  --muted: #EFE3C8;
+  --muted-foreground: #6B5A40;
+  --accent: #FBF1DB;
+  --accent-foreground: #2A1F12;
+  --destructive: #C13B26;
+  --border: #DFCBA3;
+  --input: #DFCBA3;
   --ring: #EF9700;
   --chart-1: #EF9700;
   --chart-2: #A76D12;
   --chart-3: #F1B53D;
   --chart-4: #725D2D;
   --chart-5: #D4890A;
-  --sidebar: #FDF6E9;
-  --sidebar-foreground: #3D2E1C;
+  --sidebar: #FBF1DB;
+  --sidebar-foreground: #2A1F12;
   --sidebar-primary: #EF9700;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #EDE4D3;
-  --sidebar-accent-foreground: #3D2E1C;
-  --sidebar-border: #E8D5B8;
+  --sidebar-accent: #EFE3C8;
+  --sidebar-accent-foreground: #2A1F12;
+  --sidebar-border: #DFCBA3;
   --sidebar-ring: #EF9700;
+  --header: #2A1F12;
+  --header-foreground: #F5E8D0;
+  --header-border: #4A3422;
 }
 
-/* ── Dark ── warm deep brown ── */
+/* ── Dark: deep espresso w/ luminous gold ── */
 .dark {
-  --background: #1A1510;
-  --foreground: #F5EDE0;
-  --card: #241E16;
-  --card-foreground: #F5EDE0;
-  --popover: #241E16;
-  --popover-foreground: #F5EDE0;
-  --primary: #EF9700;
-  --primary-foreground: #1A1510;
-  --secondary: #2E261C;
-  --secondary-foreground: #F5EDE0;
-  --muted: #2E261C;
-  --muted-foreground: #A89880;
-  --accent: #2E261C;
-  --accent-foreground: #F5EDE0;
-  --destructive: #ef4444;
-  --border: #3A3028;
-  --input: #3A3028;
-  --ring: #EF9700;
-  --chart-1: #EF9700;
-  --chart-2: #F1B53D;
-  --chart-3: #A89880;
+  --background: #14100C;
+  --foreground: #F5E8D0;
+  --card: #1F1810;
+  --card-foreground: #F5E8D0;
+  --popover: #1F1810;
+  --popover-foreground: #F5E8D0;
+  --primary: #F1B53D;
+  --primary-foreground: #14100C;
+  --secondary: #2A2118;
+  --secondary-foreground: #F5E8D0;
+  --muted: #2A2118;
+  --muted-foreground: #B5A283;
+  --accent: #2A2118;
+  --accent-foreground: #F5E8D0;
+  --destructive: #E55642;
+  --border: #3D3024;
+  --input: #3D3024;
+  --ring: #F1B53D;
+  --chart-1: #F1B53D;
+  --chart-2: #EF9700;
+  --chart-3: #B5A283;
   --chart-4: #8B7355;
   --chart-5: #725D2D;
-  --sidebar: #241E16;
-  --sidebar-foreground: #F5EDE0;
-  --sidebar-primary: #EF9700;
-  --sidebar-primary-foreground: #1A1510;
-  --sidebar-accent: #2E261C;
-  --sidebar-accent-foreground: #F5EDE0;
-  --sidebar-border: #3A3028;
-  --sidebar-ring: #EF9700;
+  --sidebar: #1F1810;
+  --sidebar-foreground: #F5E8D0;
+  --sidebar-primary: #F1B53D;
+  --sidebar-primary-foreground: #14100C;
+  --sidebar-accent: #2A2118;
+  --sidebar-accent-foreground: #F5E8D0;
+  --sidebar-border: #3D3024;
+  --sidebar-ring: #F1B53D;
+  --header: #1F1810;
+  --header-foreground: #F5E8D0;
+  --header-border: #3D3024;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground; }
+  html { @apply font-sans; }
+  h1, h2, h3, h4 { font-family: var(--font-heading); }
+}
+
+/* Subtle premium card lift */
+@layer utilities {
+  .card-lift {
+    box-shadow: 0 1px 2px rgb(74 52 34 / 0.04), 0 4px 12px rgb(74 52 34 / 0.06);
   }
-  body {
-    @apply bg-background text-foreground;
+  .dark .card-lift {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.4);
   }
-  html {
-    @apply font-sans;
+  .text-brand-gradient {
+    background: linear-gradient(135deg, #EF9700 0%, #F1B53D 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 }

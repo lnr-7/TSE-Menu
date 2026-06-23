@@ -100,7 +100,7 @@ export function MasterItems() {
       <div>
         <h2 className="font-heading text-3xl text-foreground italic">Master Items</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          {items.length} items &middot; {allCategories.length} categories &middot; The Steam Engine standard menu
+          {items.length} items <span className="opacity-50">·</span> {allCategories.length} categories <span className="opacity-50">·</span> The Steam Engine standard menu
         </p>
       </div>
 
