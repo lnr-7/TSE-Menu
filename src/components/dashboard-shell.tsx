@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut, Sun, Moon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { TseLogo } from "@/components/tse-logo";
+import { AppSidebar } from "@/components/app-sidebar";
 import { getUser, clearUser } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import type { StaffUser, Department } from "@/lib/types";
@@ -20,6 +21,21 @@ export function DashboardShell({ slug, children }: DashboardShellProps) {
   const router = useRouter();
   const { theme, toggle } = useTheme();
   const [user, setUserState] = useState<StaffUser | null>(null);
+  const [headerVisible, setHeaderVisible] = useState(true);
+  const lastScrollRef = useRef(0);
+
+  useEffect(() => {
+    function onScroll() {
+      const y = window.scrollY;
+      const last = lastScrollRef.current;
+      if (y < 10) setHeaderVisible(true);
+      else if (y > last + 6) setHeaderVisible(false);
+      else if (y < last - 6) setHeaderVisible(true);
+      lastScrollRef.current = y;
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const u = getUser();
@@ -46,9 +62,12 @@ export function DashboardShell({ slug, children }: DashboardShellProps) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background md:pl-16">
+      <AppSidebar />
       <header
-        className="sticky top-0 z-50 border-b"
+        className={`fixed top-0 left-0 right-0 md:left-16 z-30 border-b transition-transform duration-300 ease-in-out ${
+          headerVisible ? "translate-y-0" : "-translate-y-full"
+        }`}
         style={{
           backgroundColor: "var(--header)",
           color: "var(--header-foreground)",
@@ -104,7 +123,7 @@ export function DashboardShell({ slug, children }: DashboardShellProps) {
         </div>
       </header>
 
-      <main className="flex-1 max-w-[1400px] mx-auto w-full px-6 py-10">
+      <main className="flex-1 max-w-[1400px] mx-auto w-full px-6 py-10 pt-24">
         {children(user, config)}
       </main>
     </div>

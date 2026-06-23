@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Search, ChefHat, Scale, Users, Package, ArrowRight, X, Loader2, ChevronDown, ChevronRight } from "lucide-react";
+import { Search, ChefHat, Scale, Users, Package, ArrowRight, X, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { getPortionForCategory } from "@/lib/portion-standards";
 import { Input } from "@/components/ui/input";
@@ -515,7 +515,7 @@ interface BrowseItem {
 function InlineMenuBrowser({ onSelect }: { onSelect: (id: number) => void }) {
   const [items, setItems] = useState<BrowseItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -536,15 +536,7 @@ function InlineMenuBrowser({ onSelect }: { onSelect: (id: number) => void }) {
     grouped.get(cat)!.push(item);
   }
   const categories = Array.from(grouped.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-
-  function toggle(cat: string) {
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(cat)) next.delete(cat);
-      else next.add(cat);
-      return next;
-    });
-  }
+  const visible = active ? grouped.get(active) ?? [] : [];
 
   return (
     <Section title="Or Browse by Category">
@@ -554,56 +546,49 @@ function InlineMenuBrowser({ onSelect }: { onSelect: (id: number) => void }) {
           Loading menu...
         </div>
       ) : (
-        <div className="space-y-2">
-          {categories.map(([catName, catItems]) => {
-            const isOpen = expanded.has(catName);
-            return (
-              <div key={catName} className="rounded-xl overflow-hidden border border-border bg-card card-lift">
+        <div className="space-y-5">
+          <div className="flex flex-wrap gap-2">
+            {categories.map(([cat, list]) => {
+              const on = active === cat;
+              return (
                 <button
-                  onClick={() => toggle(catName)}
-                  className="w-full flex items-center justify-between px-5 py-4 bg-muted/40 hover:bg-muted transition-colors cursor-pointer"
+                  key={cat}
+                  onClick={() => setActive(on ? null : cat)}
+                  className={`text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
+                    on
+                      ? "bg-brand text-white border-brand shadow-md shadow-brand/20"
+                      : "bg-card text-foreground/80 border-border hover:border-brand/40 hover:text-foreground"
+                  }`}
                 >
-                  <div className="flex items-center gap-3">
-                    {isOpen ? (
-                      <ChevronDown className="h-4 w-4 text-brand shrink-0" />
-                    ) : (
-                      <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                    )}
-                    <span className="text-sm font-semibold text-foreground uppercase tracking-wider">
-                      {catName}
+                  {cat} <span className={`ml-1 font-normal ${on ? "text-white/80" : "text-muted-foreground"}`}>({list.length})</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {active && (
+            <div className="rounded-xl border border-border bg-card card-lift divide-y divide-border overflow-hidden">
+              {visible.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => onSelect(item.id)}
+                  className="w-full text-left px-5 py-3 hover:bg-brand/5 transition-colors cursor-pointer group flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <code className="text-[10px] bg-brand/10 text-brand px-1.5 py-0.5 rounded shrink-0 font-mono">
+                      {item.menu_code}
+                    </code>
+                    <span className="text-sm text-foreground truncate group-hover:text-brand transition-colors">
+                      {item.item_name}
                     </span>
                   </div>
-                  <span className="text-[10px] font-bold text-brand bg-brand/10 px-2.5 py-1 rounded-full">
-                    {catItems.length} items
-                  </span>
-                </button>
-
-                {isOpen && (
-                  <div className="divide-y divide-border">
-                    {catItems.map((item) => (
-                      <button
-                        key={item.id}
-                        onClick={() => onSelect(item.id)}
-                        className="w-full text-left px-5 py-3 hover:bg-brand/5 transition-colors cursor-pointer group flex items-center justify-between gap-3"
-                      >
-                        <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <code className="text-[10px] bg-brand/10 text-brand px-1.5 py-0.5 rounded shrink-0 font-mono">
-                            {item.menu_code}
-                          </code>
-                          <span className="text-sm text-foreground truncate group-hover:text-brand transition-colors">
-                            {item.item_name}
-                          </span>
-                        </div>
-                        <div className="text-xs text-muted-foreground font-mono shrink-0">
-                          {item.total_yield_kg ? `${item.total_yield_kg} kg` : "—"}
-                        </div>
-                      </button>
-                    ))}
+                  <div className="text-xs text-muted-foreground font-mono shrink-0">
+                    {item.total_yield_kg ? `${item.total_yield_kg} kg` : "—"}
                   </div>
-                )}
-              </div>
-            );
-          })}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </Section>
