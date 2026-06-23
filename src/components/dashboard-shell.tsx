@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, Sun, Moon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { TseLogo } from "@/components/tse-logo";
 import { getUser, clearUser } from "@/lib/auth";
+import { useTheme } from "@/lib/theme";
 import type { StaffUser, Department } from "@/lib/types";
 import { DEPARTMENT_CONFIG, SLUG_TO_DEPARTMENT } from "@/lib/types";
 
@@ -19,6 +18,7 @@ interface DashboardShellProps {
 
 export function DashboardShell({ slug, children }: DashboardShellProps) {
   const router = useRouter();
+  const { theme, toggle } = useTheme();
   const [user, setUserState] = useState<StaffUser | null>(null);
 
   useEffect(() => {
@@ -46,69 +46,58 @@ export function DashboardShell({ slug, children }: DashboardShellProps) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Header */}
-      <header className="sticky top-0 z-50 flex items-center justify-between px-6 py-3 bg-card border-b border-[#F1B53D]/12">
-        <div className="flex items-center gap-4">
-          <TseLogo size={40} color={config.accent} />
-          <div>
-            <h1 className="text-lg font-bold tracking-wide" style={{ color: config.accent }}>
-              {config.label}
-            </h1>
-            <span className="text-[11px] text-muted-foreground tracking-[1.5px] uppercase">
-              The Steam Engine Catering
-            </span>
-          </div>
-        </div>
-        <div className="flex items-center gap-5">
-          <div className="flex items-center gap-3">
-            <Avatar className="h-9 w-9">
-              <AvatarFallback
-                className="text-xs font-bold"
-                style={{ backgroundColor: config.accent, color: "#1A1510" }}
-              >
-                {initials}
-              </AvatarFallback>
-            </Avatar>
-            <div className="hidden sm:flex flex-col">
-              <span className="text-sm font-semibold">{user.full_name}</span>
-              <span className="text-[10px] text-muted-foreground uppercase tracking-[1px]">
-                {user.role.replace("_", " ")}
+    <div className="min-h-screen flex flex-col bg-background">
+      <header className="sticky top-0 z-50 bg-card border-b border-border">
+        <div className="max-w-[1400px] mx-auto w-full flex items-center justify-between px-6 py-3">
+          <div className="flex items-center gap-4">
+            <TseLogo size={36} showText={false} />
+            <div>
+              <h1 className="text-sm font-semibold text-foreground">{config.label}</h1>
+              <span className="text-[10px] text-muted-foreground tracking-widest uppercase">
+                The Steam Engine
               </span>
             </div>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleLogout}
-            className="border-red-500/25 text-red-400 hover:bg-red-500/10 hover:text-red-400 cursor-pointer"
-          >
-            <LogOut className="h-4 w-4 mr-1.5" />
-            Sign Out
-          </Button>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={toggle}
+              className="p-2 rounded-lg border border-border hover:bg-muted transition-colors cursor-pointer"
+              aria-label="Toggle theme"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <Moon className="h-4 w-4 text-muted-foreground" />
+              )}
+            </button>
+
+            <div className="hidden sm:flex items-center gap-2.5 pl-3 border-l border-border">
+              <div className="w-8 h-8 rounded-full bg-brand/10 flex items-center justify-center">
+                <span className="text-xs font-semibold text-brand">{initials}</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-sm font-medium text-foreground">{user.full_name}</span>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                  {user.role.replace("_", " ")}
+                </span>
+              </div>
+            </div>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleLogout}
+              className="text-muted-foreground hover:text-destructive hover:border-destructive/30 cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5 mr-1.5" />
+              Sign Out
+            </Button>
+          </div>
         </div>
       </header>
 
-      {/* Main content */}
-      <main className="flex-1 p-6 max-w-[1400px] mx-auto w-full">
-        {/* Welcome bar */}
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-2xl font-light text-[#FFF8E7]">
-            Welcome back,{" "}
-            <strong className="font-bold">{user.full_name.split(" ")[0]}</strong>
-          </h2>
-          <div className="flex items-center gap-3">
-            <Badge variant="outline" className="border-[#F1B53D]/20 text-[#9A8B6E]">
-              {new Date().toLocaleDateString("en-IN", {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
-            </Badge>
-          </div>
-        </div>
-
+      <main className="flex-1 max-w-[1400px] mx-auto w-full px-6 py-8">
         {children(user, config)}
       </main>
     </div>

@@ -3,22 +3,22 @@
 import { useState } from "react";
 import { Clock, AlertTriangle, Activity, Users, FileText, Trash2, BookOpen, Truck, ChefHat, LayoutDashboard } from "lucide-react";
 import { StatCard } from "@/components/stat-card";
-import { DashboardPanel, DataTable, StatusTag, ActivityList, QuickAction } from "@/components/dashboard-panel";
+import { DashboardPanel, DataTable, StatusTag, ActivityList, QuickAction, Section } from "@/components/dashboard-panel";
 import { YieldEstimator } from "@/components/kitchen/yield-estimator";
 
 export function KitchenContent() {
   const [activeTab, setActiveTab] = useState<"dashboard" | "yield">("dashboard");
 
   return (
-    <>
+    <div className="space-y-10">
       {/* Tab Switcher */}
-      <div className="flex gap-1 p-1 bg-[#1A1510] border border-[#F1B53D]/15 rounded-xl mb-6 w-fit">
+      <div className="flex gap-1 p-1 bg-muted border border-border rounded-lg w-fit">
         <button
           onClick={() => setActiveTab("dashboard")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${
             activeTab === "dashboard"
-              ? "bg-[#EF9700]/15 text-[#EF9700] shadow-sm"
-              : "text-muted-foreground hover:text-[#FFF8E7] hover:bg-[#EF9700]/5"
+              ? "bg-card text-foreground shadow-sm border border-border"
+              : "text-muted-foreground hover:text-foreground"
           }`}
         >
           <LayoutDashboard className="h-4 w-4" />
@@ -26,10 +26,10 @@ export function KitchenContent() {
         </button>
         <button
           onClick={() => setActiveTab("yield")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${
             activeTab === "yield"
-              ? "bg-[#EF9700]/15 text-[#EF9700] shadow-sm"
-              : "text-muted-foreground hover:text-[#FFF8E7] hover:bg-[#EF9700]/5"
+              ? "bg-card text-foreground shadow-sm border border-border"
+              : "text-muted-foreground hover:text-foreground"
           }`}
         >
           <ChefHat className="h-4 w-4" />
@@ -39,15 +39,17 @@ export function KitchenContent() {
 
       {activeTab === "dashboard" ? (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-            <StatCard icon={Clock} value="5" label="Events Today" color="#EF9700" />
-            <StatCard icon={AlertTriangle} value="₹1.2L" label="Wastage This Week" color="#E74C3C" />
-            <StatCard icon={Activity} value="182" label="Active Recipes" color="#2ECC71" />
-            <StatCard icon={Users} value="24" label="Kitchen Staff On Duty" color="#F1B53D" />
-          </div>
+          <Section title="Overview">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <StatCard icon={Clock} value="5" label="Events Today" />
+              <StatCard icon={AlertTriangle} value="₹1.2L" label="Wastage This Week" />
+              <StatCard icon={Activity} value="182" label="Active Recipes" />
+              <StatCard icon={Users} value="24" label="Staff On Duty" />
+            </div>
+          </Section>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <DashboardPanel title="Today's Production Schedule" badge={{ text: "Live", color: "#EF9700" }}>
+          <Section title="Production Schedule">
+            <DashboardPanel title="Today's Production" badge="Live">
               <DataTable
                 headers={["Event", "Pax", "Items", "Prep Start", "Status"]}
                 rows={[
@@ -59,32 +61,34 @@ export function KitchenContent() {
                 ]}
               />
             </DashboardPanel>
+          </Section>
 
-            <div className="space-y-6">
-              <DashboardPanel title="Quick Actions">
-                <div className="grid grid-cols-2 gap-3">
-                  <QuickAction icon={FileText} label="Production Plan" color="#EF9700" />
-                  <QuickAction icon={Trash2} label="Log Wastage" color="#E74C3C" />
-                  <QuickAction icon={BookOpen} label="View Recipes" color="#2ECC71" />
-                  <QuickAction icon={Truck} label="Request Stock" color="#F1B53D" />
-                </div>
-              </DashboardPanel>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Section title="Quick Actions">
+              <div className="grid grid-cols-2 gap-3">
+                <QuickAction icon={FileText} label="Production Plan" />
+                <QuickAction icon={Trash2} label="Log Wastage" />
+                <QuickAction icon={BookOpen} label="View Recipes" />
+                <QuickAction icon={Truck} label="Request Stock" />
+              </div>
+            </Section>
 
+            <Section title="Alerts">
               <DashboardPanel title="Kitchen Alerts">
                 <ActivityList
                   items={[
-                    { text: "Low stock: Paneer - only 8kg remaining", time: "30 min ago", color: "#E74C3C" },
-                    { text: "Sharma Wedding biryani prep started - Station 3", time: "1 hour ago", color: "#EF9700" },
-                    { text: "Quality check passed - Dessert batch #24", time: "2 hours ago", color: "#2ECC71" },
+                    { text: "Low stock: Paneer — only 8kg remaining", time: "30 min ago" },
+                    { text: "Sharma Wedding biryani prep started — Station 3", time: "1 hour ago" },
+                    { text: "Quality check passed — Dessert batch #24", time: "2 hours ago" },
                   ]}
                 />
               </DashboardPanel>
-            </div>
+            </Section>
           </div>
         </>
       ) : (
         <YieldEstimator />
       )}
-    </>
+    </div>
   );
 }

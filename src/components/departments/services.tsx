@@ -1,51 +1,55 @@
-import { Users, CheckCircle, Calendar, Star, UserPlus, ThumbsUp, MessageSquare, ClipboardList } from "lucide-react";
+import { Users, CheckCircle, Clock, Star, UserPlus, Calendar, FileText, Award } from "lucide-react";
 import { StatCard } from "@/components/stat-card";
-import { DashboardPanel, DataTable, StatusTag, ActivityList, QuickAction } from "@/components/dashboard-panel";
+import { DashboardPanel, DataTable, StatusTag, ActivityList, QuickAction, Section } from "@/components/dashboard-panel";
 
 export function ServicesContent() {
   return (
-    <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-        <StatCard icon={Users} value="48" label="Service Staff Today" color="#A76D12" />
-        <StatCard icon={CheckCircle} value="96%" label="Guest Satisfaction" color="#2ECC71" />
-        <StatCard icon={Calendar} value="3" label="Events Being Served" color="#F1B53D" />
-        <StatCard icon={Star} value="4.8" label="Avg Rating / 5" color="#9B59B6" />
-      </div>
+    <div className="space-y-10">
+      <Section title="Overview">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard icon={Users} value="42" label="Staff Deployed Today" />
+          <StatCard icon={CheckCircle} value="3" label="Events Serviced" />
+          <StatCard icon={Clock} value="2" label="Upcoming Today" />
+          <StatCard icon={Star} value="4.6" label="Avg. Satisfaction" />
+        </div>
+      </Section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <DashboardPanel title="Staff Deployment - Today" badge={{ text: "Live", color: "#A76D12" }}>
+      <Section title="Staff Deployment">
+        <DashboardPanel title="Today's Assignments" badge="Live">
           <DataTable
-            headers={["Venue", "Event", "Captains", "Waiters", "Status"]}
+            headers={["Event", "Venue", "Staff Count", "Captain", "Status"]}
             rows={[
-              ["Auspacious Hall", "Sharma Wedding", "3", "18", <StatusTag key="1" variant="active">Deployed</StatusTag>],
-              ["KGR Convention", "Reddy Reception", "2", "12", <StatusTag key="2" variant="active">Deployed</StatusTag>],
-              ["Momentous", "Corp Lunch", "1", "6", <StatusTag key="3" variant="pending">Enroute</StatusTag>],
-              ["Client Venue", "Birthday Party", "1", "4", <StatusTag key="4" variant="done">Standby</StatusTag>],
+              ["Sharma Wedding", "Auspacious Hall", "18", "Ramesh K", <StatusTag key="1" variant="active">On Site</StatusTag>],
+              ["Reddy Reception", "KGR Convention", "12", "Sunil M", <StatusTag key="2" variant="pending">En Route</StatusTag>],
+              ["Corp Lunch - TCS", "TCS Campus", "6", "Priya S", <StatusTag key="3" variant="pending">Standby</StatusTag>],
+              ["Birthday - Patel", "Momentous", "4", "Ravi D", <StatusTag key="4" variant="done">Completed</StatusTag>],
             ]}
           />
         </DashboardPanel>
+      </Section>
 
-        <div className="space-y-6">
-          <DashboardPanel title="Quick Actions">
-            <div className="grid grid-cols-2 gap-3">
-              <QuickAction icon={UserPlus} label="Assign Staff" color="#A76D12" />
-              <QuickAction icon={ThumbsUp} label="Log Feedback" color="#2ECC71" />
-              <QuickAction icon={MessageSquare} label="Guest Issues" color="#F1B53D" />
-              <QuickAction icon={ClipboardList} label="Checklist" color="#9B59B6" />
-            </div>
-          </DashboardPanel>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Section title="Quick Actions">
+          <div className="grid grid-cols-2 gap-3">
+            <QuickAction icon={UserPlus} label="Assign Staff" />
+            <QuickAction icon={Calendar} label="View Schedule" />
+            <QuickAction icon={FileText} label="Event Briefing" />
+            <QuickAction icon={Award} label="Feedback Forms" />
+          </div>
+        </Section>
 
-          <DashboardPanel title="Live Updates">
+        <Section title="Recent Activity">
+          <DashboardPanel title="Service Log">
             <ActivityList
               items={[
-                { text: "Sharma Wedding - buffet service started, all stations manned", time: "15 min ago", color: "#2ECC71" },
-                { text: "Captain Raju reporting extra 50 pax at KGR - needs 2 more waiters", time: "45 min ago", color: "#A76D12" },
-                { text: 'Guest feedback: "Excellent presentation" - Reddy Reception', time: "1 hour ago", color: "#9B59B6" },
+                { text: "Birthday - Patel event completed — 4.8 rating", time: "1 hour ago" },
+                { text: "18 staff dispatched to Auspacious Hall for Sharma Wedding", time: "3 hours ago" },
+                { text: "Uniform check completed for all deployed staff", time: "5 hours ago" },
               ]}
             />
           </DashboardPanel>
-        </div>
+        </Section>
       </div>
-    </>
+    </div>
   );
 }

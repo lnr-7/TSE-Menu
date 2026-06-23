@@ -1,19 +1,21 @@
 import { Package, AlertTriangle, IndianRupee, Truck, Plus, Activity, FileText, Download } from "lucide-react";
 import { StatCard } from "@/components/stat-card";
-import { DashboardPanel, DataTable, StatusTag, ActivityList, QuickAction } from "@/components/dashboard-panel";
+import { DashboardPanel, DataTable, StatusTag, ActivityList, QuickAction, Section } from "@/components/dashboard-panel";
 
 export function StoresContent() {
   return (
-    <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-        <StatCard icon={Package} value="271" label="Items in Stock" color="#27AE60" />
-        <StatCard icon={AlertTriangle} value="14" label="Low Stock Alerts" color="#E74C3C" />
-        <StatCard icon={IndianRupee} value="₹8.4L" label="Stock Value" color="#F1B53D" />
-        <StatCard icon={Truck} value="7" label="Deliveries Expected" color="#3498DB" />
-      </div>
+    <div className="space-y-10">
+      <Section title="Overview">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard icon={Package} value="271" label="Items in Stock" />
+          <StatCard icon={AlertTriangle} value="14" label="Low Stock Alerts" />
+          <StatCard icon={IndianRupee} value="₹8.4L" label="Stock Value" />
+          <StatCard icon={Truck} value="7" label="Deliveries Expected" />
+        </div>
+      </Section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <DashboardPanel title="Low Stock Items" badge={{ text: "Action Required", color: "#E74C3C" }}>
+      <Section title="Low Stock Items">
+        <DashboardPanel title="Action Required" badge="14 Items">
           <DataTable
             headers={["Item", "Category", "In Stock", "Min Level", "Status"]}
             rows={[
@@ -26,28 +28,30 @@ export function StoresContent() {
             ]}
           />
         </DashboardPanel>
+      </Section>
 
-        <div className="space-y-6">
-          <DashboardPanel title="Quick Actions">
-            <div className="grid grid-cols-2 gap-3">
-              <QuickAction icon={Plus} label="New Purchase" color="#27AE60" />
-              <QuickAction icon={Activity} label="Stock Audit" color="#E74C3C" />
-              <QuickAction icon={FileText} label="Issue Stock" color="#F1B53D" />
-              <QuickAction icon={Download} label="Export Report" color="#3498DB" />
-            </div>
-          </DashboardPanel>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Section title="Quick Actions">
+          <div className="grid grid-cols-2 gap-3">
+            <QuickAction icon={Plus} label="New Purchase" />
+            <QuickAction icon={Activity} label="Stock Audit" />
+            <QuickAction icon={FileText} label="Issue Stock" />
+            <QuickAction icon={Download} label="Export Report" />
+          </div>
+        </Section>
 
-          <DashboardPanel title="Recent Transactions">
+        <Section title="Recent Transactions">
+          <DashboardPanel title="Transaction Log">
             <ActivityList
               items={[
-                { text: "Issued: 20kg Chicken to Kitchen - Sharma Wedding", time: "1 hour ago", color: "#E74C3C" },
-                { text: "Received: 50kg Tomatoes from Metro Wholesale", time: "3 hours ago", color: "#27AE60" },
-                { text: "PO raised: Paneer 50kg, Chicken 80kg - Spar Hypermarket", time: "4 hours ago", color: "#F1B53D" },
+                { text: "Issued: 20kg Chicken to Kitchen — Sharma Wedding", time: "1 hour ago" },
+                { text: "Received: 50kg Tomatoes from Metro Wholesale", time: "3 hours ago" },
+                { text: "PO raised: Paneer 50kg, Chicken 80kg — Spar Hypermarket", time: "4 hours ago" },
               ]}
             />
           </DashboardPanel>
-        </div>
+        </Section>
       </div>
-    </>
+    </div>
   );
 }

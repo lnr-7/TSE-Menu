@@ -1,19 +1,21 @@
 import { Truck, CheckCircle, Package, AlertTriangle, Navigation, Box, MapPin, FileWarning } from "lucide-react";
 import { StatCard } from "@/components/stat-card";
-import { DashboardPanel, DataTable, StatusTag, ActivityList, QuickAction } from "@/components/dashboard-panel";
+import { DashboardPanel, DataTable, StatusTag, ActivityList, QuickAction, Section } from "@/components/dashboard-panel";
 
 export function LogisticsContent() {
   return (
-    <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-        <StatCard icon={Truck} value="6" label="Vehicles Dispatched" color="#3498DB" />
-        <StatCard icon={CheckCircle} value="3" label="Setups Completed" color="#2ECC71" />
-        <StatCard icon={Package} value="142" label="Equipment Units Out" color="#EF9700" />
-        <StatCard icon={AlertTriangle} value="2" label="Delays Reported" color="#E74C3C" />
-      </div>
+    <div className="space-y-10">
+      <Section title="Overview">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard icon={Truck} value="6" label="Vehicles Dispatched" />
+          <StatCard icon={CheckCircle} value="3" label="Setups Completed" />
+          <StatCard icon={Package} value="142" label="Equipment Units Out" />
+          <StatCard icon={AlertTriangle} value="2" label="Delays Reported" />
+        </div>
+      </Section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <DashboardPanel title="Vehicle Dispatch Tracker" badge={{ text: "Real-time", color: "#3498DB" }}>
+      <Section title="Vehicle Tracking">
+        <DashboardPanel title="Dispatch Tracker" badge="Real-time">
           <DataTable
             headers={["Vehicle", "Driver", "Destination", "Status"]}
             rows={[
@@ -25,28 +27,30 @@ export function LogisticsContent() {
             ]}
           />
         </DashboardPanel>
+      </Section>
 
-        <div className="space-y-6">
-          <DashboardPanel title="Quick Actions">
-            <div className="grid grid-cols-2 gap-3">
-              <QuickAction icon={Navigation} label="Dispatch Vehicle" color="#3498DB" />
-              <QuickAction icon={Box} label="Equipment Check" color="#27AE60" />
-              <QuickAction icon={MapPin} label="Track Vehicle" color="#EF9700" />
-              <QuickAction icon={FileWarning} label="Damage Report" color="#E74C3C" />
-            </div>
-          </DashboardPanel>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Section title="Quick Actions">
+          <div className="grid grid-cols-2 gap-3">
+            <QuickAction icon={Navigation} label="Dispatch Vehicle" />
+            <QuickAction icon={Box} label="Equipment Check" />
+            <QuickAction icon={MapPin} label="Track Vehicle" />
+            <QuickAction icon={FileWarning} label="Damage Report" />
+          </div>
+        </Section>
 
-          <DashboardPanel title="Dispatch Log">
+        <Section title="Dispatch Log">
+          <DashboardPanel title="Recent Updates">
             <ActivityList
               items={[
-                { text: "TSE-05 delayed 40min - traffic on ORR near Gachibowli", time: "20 min ago", color: "#E74C3C" },
-                { text: "TSE-03 setup complete at Momentous - returning to base", time: "1 hour ago", color: "#2ECC71" },
-                { text: "Equipment inventory check done - 12 chafing dishes serviced", time: "3 hours ago", color: "#3498DB" },
+                { text: "TSE-05 delayed 40min — traffic on ORR near Gachibowli", time: "20 min ago" },
+                { text: "TSE-03 setup complete at Momentous — returning to base", time: "1 hour ago" },
+                { text: "Equipment inventory check done — 12 chafing dishes serviced", time: "3 hours ago" },
               ]}
             />
           </DashboardPanel>
-        </div>
+        </Section>
       </div>
-    </>
+    </div>
   );
 }
