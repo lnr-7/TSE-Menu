@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, Trash2, ChefHat, Package, Plus, Truck, BookOpen } from "lucide-react";
+import { Home, Trash2, Package, Plus, Truck, BookOpen, Inbox, FileText } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Department } from "@/lib/types";
 
@@ -14,17 +14,18 @@ const LINKS_BY_DEPT: Record<Department, SidebarLink[]> = {
   sales: [
     { label: "Dashboard", icon: Home, hash: "" },
     { label: "New Event", icon: Plus, hash: "#new" },
-    { label: "Wastage", icon: Trash2, hash: "#wastage" },
   ],
   kitchen_production: [
     { label: "Dashboard", icon: Home, hash: "" },
-    { label: "Yield Estimation", icon: ChefHat, hash: "#yield" },
+    { label: "Wastage Entry", icon: Trash2, hash: "#wastage" },
     { label: "Recipes", icon: BookOpen, hash: "#recipes" },
+    { label: "Request Stock", icon: Truck, hash: "#request-stock" },
   ],
   stores: [
     { label: "Dashboard", icon: Home, hash: "" },
-    { label: "Stock", icon: Package, hash: "#stock" },
-    { label: "Requests", icon: Truck, hash: "#requests" },
+    { label: "Material Requests", icon: Inbox, hash: "#requests" },
+    { label: "Stock Inventory", icon: Package, hash: "#inventory" },
+    { label: "Purchase Orders", icon: FileText, hash: "#pos" },
   ],
 };
 

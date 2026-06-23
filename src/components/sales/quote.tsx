@@ -47,11 +47,23 @@ export function SalesQuote({ eventId: _eventId, onBack }: Props) {
       .sort((a, b) => b.cost - a.cost);
   }, [menu, pax, rawFoodCost]);
 
-  function handlePdfDrop(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+  function acceptPdf(file: File | undefined) {
     if (!file) return;
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      alert("PDF only");
+      return;
+    }
     // Stub auto-match: in production, parse PDF → match recipes → fill `menu`
     setMenu([]);
+  }
+
+  function handlePdfChange(e: React.ChangeEvent<HTMLInputElement>) {
+    acceptPdf(e.target.files?.[0]);
+  }
+
+  function handlePdfDrop(e: React.DragEvent<HTMLLabelElement>) {
+    e.preventDefault();
+    acceptPdf(e.dataTransfer.files?.[0]);
   }
 
   function handleSaveQuote() {
@@ -118,9 +130,11 @@ export function SalesQuote({ eventId: _eventId, onBack }: Props) {
         {mode === "pdf" ? (
           <label
             htmlFor="menu-pdf"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={handlePdfDrop}
             className="block border-2 border-dashed border-brand/40 rounded-xl bg-brand/5 hover:bg-brand/10 transition-colors py-12 text-center cursor-pointer"
           >
-            <input id="menu-pdf" type="file" accept="application/pdf" className="hidden" onChange={handlePdfDrop} />
+            <input id="menu-pdf" type="file" accept="application/pdf" className="hidden" onChange={handlePdfChange} />
             <FileText className="h-7 w-7 mx-auto text-brand mb-2" />
             <div className="text-brand font-bold">Drop menu PDF here — get full cost in &lt;2 min</div>
             <div className="text-xs text-muted-foreground mt-1.5">Drag &amp; drop or click to browse · auto-matches dishes, calculates per-plate cost</div>

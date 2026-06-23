@@ -12,19 +12,16 @@ import { StatCard } from "@/components/stat-card";
 import { DashboardPanel, Section } from "@/components/dashboard-panel";
 import { SalesNewEvent } from "@/components/sales/new-event";
 import { SalesQuote } from "@/components/sales/quote";
-import { SalesWastage } from "@/components/sales/wastage";
 
 type View =
   | { name: "dashboard" }
   | { name: "new" }
-  | { name: "quote"; eventId: string }
-  | { name: "wastage" };
+  | { name: "quote"; eventId: string };
 
 function viewFromHash(): View {
   if (typeof window === "undefined") return { name: "dashboard" };
   const h = window.location.hash.replace("#", "");
   if (h === "new") return { name: "new" };
-  if (h === "wastage") return { name: "wastage" };
   return { name: "dashboard" };
 }
 
@@ -46,7 +43,6 @@ export function SalesContent() {
       dashboard: "",
       new: "#new",
       quote: "",
-      wastage: "#wastage",
     };
     if (typeof window !== "undefined") {
       const hash = map[next.name];
@@ -69,9 +65,6 @@ export function SalesContent() {
         onBack={() => navigate({ name: "dashboard" })}
       />
     );
-
-  if (view.name === "wastage")
-    return <SalesWastage onBack={() => navigate({ name: "dashboard" })} />;
 
   return (
     <div className="space-y-10">
