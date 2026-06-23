@@ -1,0 +1,548 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { FileText, Check, Printer, X, Loader2 } from "lucide-react";
+import type { ComputedEvent, EventRec } from "@/lib/erp-types";
+import { defaultCF, inr0, matchDishLine, RECIPE_MAP, secColor, type DishMatch } from "@/lib/compute";
+
+interface Props {
+  event: EventRec;
+  computed: ComputedEvent;
+  onUpdate: (patch: (e: EventRec) => EventRec) => void;
+}
+
+export function SalesTab({ event, computed, onUpdate }: Props) {
+  const totalPax = computed.totalPax;
+  const costPerPlate = totalPax > 0 ? computed.ledger.production / totalPax : 0;
+  const sellPerPlate = event.ledger.sellingPricePerPax || 0;
+  const marginPerPlate = sellPerPlate - costPerPlate;
+  const marginPct = sellPerPlate > 0 ? (marginPerPlate / sellPerPlate) * 100 : 0;
+  const isProfit = marginPerPlate >= 0;
+
+  function setSell(v: number) {
+    onUpdate((e) => ({ ...e, ledger: { ...e.ledger, sellingPricePerPax: Math.max(0, v) } }));
+  }
+
+  function saveQuote() {
+    alert(`Quote saved. Per-plate ${inr0(costPerPlate)} · margin ${marginPct.toFixed(1)}%`);
+  }
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <h2 className="font-heading italic text-3xl text-foreground leading-tight">
+          Sales — Quote &amp; Cost
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1 max-w-3xl">
+          Drop a PDF menu to auto-match dishes and get a per-plate cost in under 2 minutes. Adjust selling price to see live margin.
+        </p>
+      </header>
+
+      <PDFImportPanel event={event} onUpdate={onUpdate} />
+
+      <section
+        className="rounded-2xl p-6 text-white shadow-lg flex items-start justify-between gap-6 flex-wrap"
+        style={{ background: "linear-gradient(135deg, #fbbf24 0%, #d97706 45%, #7c2d12 110%)" }}
+      >
+        <div>
+          <div className="text-[10px] uppercase tracking-[0.2em] text-white/80 font-semibold">
+            Cost per Plate
+          </div>
+          <div className="font-mono font-bold text-5xl mt-1 leading-none">{inr0(costPerPlate)}</div>
+          <div className="text-xs text-white/85 mt-2">
+            Total production ÷ {totalPax} pax · raw + labor + logistics + wastage
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-[10px] uppercase tracking-[0.2em] text-white/80 font-semibold">
+            Selling Price / Plate
+          </div>
+          <div className="font-mono font-bold text-5xl mt-1 leading-none">{inr0(sellPerPlate)}</div>
+          <div
+            className={`inline-flex items-center mt-2 px-3 py-1.5 rounded-full text-xs font-bold ${
+              isProfit ? "bg-white/22" : "bg-red-500/55"
+            }`}
+          >
+            {isProfit ? "+" : ""}
+            {inr0(marginPerPlate)} ({marginPct.toFixed(1)}%) margin
+          </div>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <section className="bg-card border border-border rounded-xl card-lift overflow-hidden">
+          <div className="px-5 py-3 border-b border-border">
+            <h3 className="text-sm font-bold text-foreground">Sessions Breakdown</h3>
+          </div>
+          <table className="w-full text-sm">
+            <thead className="bg-muted/40 text-muted-foreground text-[10px] uppercase tracking-wider">
+              <tr>
+                <th className="text-left px-4 py-2.5 font-medium">Session</th>
+                <th className="text-right px-4 py-2.5 font-medium">Pax</th>
+                <th className="text-right px-4 py-2.5 font-medium">Food Cost</th>
+                <th className="text-right px-4 py-2.5 font-medium">Cost/Pax</th>
+              </tr>
+            </thead>
+            <tbody>
+              {computed.sessions.map((s) => (
+                <tr key={s.id} className="border-t border-border">
+                  <td className="px-4 py-2.5">
+                    <div className="font-semibold text-foreground">{s.name}</div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">
+                      {s.startTime} – {s.endTime}
+                    </div>
+                  </td>
+                  <td className="px-4 py-2.5 text-right text-foreground">{s.pax}</td>
+                  <td className="px-4 py-2.5 text-right font-mono text-foreground">{inr0(s.foodCost)}</td>
+                  <td className="px-4 py-2.5 text-right font-mono text-foreground/80">{inr0(s.costPerPax)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="border-t-2 border-border bg-muted/30 font-bold">
+                <td className="px-4 py-3 text-foreground">Total</td>
+                <td className="px-4 py-3 text-right text-foreground">{totalPax}</td>
+                <td className="px-4 py-3 text-right font-mono text-foreground">{inr0(computed.rawCost)}</td>
+                <td className="px-4 py-3 text-right font-mono text-foreground">
+                  {inr0(totalPax > 0 ? computed.rawCost / totalPax : 0)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+
+        <section className="bg-card border border-border rounded-xl card-lift p-5">
+          <h3 className="text-sm font-bold text-foreground mb-4">Cost Components</h3>
+          <Row label="Raw Food Cost" value={inr0(computed.ledger.raw)} />
+          <Row label={`Labor (${event.ledger.labor}%)`} value={inr0(computed.ledger.labor)} />
+          <Row label={`Logistics (${event.ledger.logistics}%)`} value={inr0(computed.ledger.logistics)} />
+          <Row label={`Wastage (${event.ledger.wastage}%)`} value={inr0(computed.ledger.wastage)} />
+          <div className="border-t border-border mt-2 pt-3 flex items-center justify-between font-bold text-foreground">
+            <span>Total Production Cost</span>
+            <span className="font-mono">{inr0(computed.ledger.production)}</span>
+          </div>
+          <div className="mt-4 p-4 rounded-lg bg-muted/30 border border-border">
+            <label className="block text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-medium mb-1.5">
+              Selling Price / Pax (₹)
+            </label>
+            <input
+              type="number"
+              value={sellPerPlate || ""}
+              onChange={(e) => setSell(Number(e.target.value) || 0)}
+              placeholder="0"
+              className="h-10 w-full rounded-md border border-input bg-card px-3 text-base font-bold font-mono focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+            />
+            <div className="flex items-center justify-between mt-2 text-xs">
+              <span className="text-muted-foreground">Total Selling</span>
+              <span className="font-mono font-bold text-foreground">{inr0(computed.ledger.sellingTotal)}</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section className="bg-card border border-border rounded-xl card-lift overflow-hidden">
+        <div className="flex items-center gap-2 px-5 py-3 border-b border-border">
+          <h3 className="text-sm font-bold text-foreground">Top Sections by Cost</h3>
+          <span className="text-xs text-muted-foreground ml-auto">live from selected dishes</span>
+        </div>
+        {computed.sectionTotals.length === 0 ? (
+          <div className="py-12 text-center text-sm text-muted-foreground">
+            No dishes selected yet — import a PDF above or add dishes in Production tab.
+          </div>
+        ) : (
+          <table className="w-full text-sm">
+            <thead className="bg-muted/40 text-muted-foreground text-[10px] uppercase tracking-wider">
+              <tr>
+                <th className="text-left px-4 py-2.5 font-medium">Section</th>
+                <th className="text-right px-4 py-2.5 font-medium">Cost</th>
+                <th className="text-right px-4 py-2.5 font-medium">Share</th>
+              </tr>
+            </thead>
+            <tbody>
+              {computed.sectionTotals.slice(0, 8).map((s) => (
+                <tr key={s.name} className="border-t border-border">
+                  <td className="px-4 py-2.5 flex items-center gap-2">
+                    <span className="inline-block w-2 h-2 rounded-sm" style={{ background: s.color }} />
+                    <span className="font-medium text-foreground">{s.name}</span>
+                  </td>
+                  <td className="px-4 py-2.5 text-right font-mono text-foreground">{inr0(s.cost)}</td>
+                  <td className="px-4 py-2.5 text-right text-muted-foreground">
+                    {computed.rawCost > 0 ? `${((s.cost / computed.rawCost) * 100).toFixed(1)}%` : "0%"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <div className="flex items-center justify-end gap-3">
+        <button
+          onClick={() => window.print()}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-border bg-card hover:bg-muted text-sm font-medium transition-colors cursor-pointer"
+        >
+          <Printer className="h-4 w-4" /> Print Proposal
+        </button>
+        <button
+          onClick={saveQuote}
+          className="inline-flex items-center gap-2 px-5 py-2 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-semibold shadow-md shadow-emerald-600/20 transition-colors cursor-pointer"
+        >
+          <Check className="h-4 w-4" /> Save Quote
+        </button>
+      </div>
+
+      {/* hint: secColor imported to avoid unused warning, kept for future row color */}
+      <span className="hidden" style={{ color: secColor("") }} />
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between py-2 border-b border-dashed border-border last:border-0">
+      <span className="text-sm text-foreground/80">{label}</span>
+      <span className="font-mono font-semibold text-foreground">{value}</span>
+    </div>
+  );
+}
+
+/* ───── PDF Import Panel ───── */
+
+interface PDFTextItem {
+  str: string;
+  transform: number[];
+}
+
+function PDFImportPanel({
+  event,
+  onUpdate,
+}: {
+  event: EventRec;
+  onUpdate: (patch: (e: EventRec) => EventRec) => void;
+}) {
+  const [mode, setMode] = useState<"pdf" | "paste">("pdf");
+  const [dragging, setDragging] = useState(false);
+  const [processing, setProcessing] = useState(false);
+  const [results, setResults] = useState<{ matched: DishMatch[]; fileName: string } | null>(null);
+  const [sel, setSel] = useState<Record<string, boolean>>({});
+  const [targetSessionId, setTargetSessionId] = useState(event.sessions[0]?.id ?? "");
+  const [pasteText, setPasteText] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    document.body.style.overflow = results ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [results]);
+
+  function runMatch(lines: string[], sourceName: string) {
+    const splitLines: string[] = [];
+    for (const l of lines) {
+      l.split(/[,|•·–—\n]+/).forEach((p) => {
+        const t = p.trim();
+        if (t.length > 3) splitLines.push(t);
+      });
+    }
+    const seen = new Set<string>();
+    const matched: DishMatch[] = [];
+    for (const line of splitLines) {
+      const m = matchDishLine(line);
+      if (m && !seen.has(m.code)) {
+        seen.add(m.code);
+        matched.push(m);
+      }
+    }
+    const targetSess = event.sessions.find((s) => s.id === targetSessionId) ?? event.sessions[0];
+    const initSel: Record<string, boolean> = {};
+    for (const m of matched) initSel[m.code] = !(targetSess?.selectedDishCodes ?? []).includes(m.code);
+    setSel(initSel);
+    setResults({ matched, fileName: sourceName });
+  }
+
+  async function processFile(file: File) {
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      alert("PDF only");
+      return;
+    }
+    setProcessing(true);
+    try {
+      const pdfjsLib = await import("pdfjs-dist");
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const allLines: string[] = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+        const items = (tc.items as PDFTextItem[]).filter((i) => i.str.trim());
+        if (!items.length) continue;
+        let curLine = "";
+        let lastY: number | null = null;
+        for (const item of items) {
+          const y = Math.round(item.transform[5]);
+          if (lastY !== null && Math.abs(y - lastY) > 3) {
+            if (curLine.trim().length > 2) allLines.push(curLine.trim());
+            curLine = "";
+          }
+          curLine += (curLine ? " " : "") + item.str;
+          lastY = y;
+        }
+        if (curLine.trim().length > 2) allLines.push(curLine.trim());
+      }
+      runMatch(allLines, file.name);
+    } catch (e) {
+      console.error("PDF parse error", e);
+      alert("Could not parse PDF. Try Paste Text mode instead.");
+    }
+    setProcessing(false);
+  }
+
+  function confirmAdd() {
+    const codes = Object.keys(sel).filter((c) => sel[c]);
+    onUpdate((e) => ({
+      ...e,
+      sessions: e.sessions.map((s) => {
+        if (s.id !== targetSessionId) return s;
+        const newCodes = codes.filter((c) => !s.selectedDishCodes.includes(c));
+        const cf = { ...s.consumptionFactors };
+        for (const c of newCodes) cf[c] = defaultCF(RECIPE_MAP.get(c)?.section);
+        return { ...s, selectedDishCodes: [...s.selectedDishCodes, ...newCodes], consumptionFactors: cf };
+      }),
+    }));
+    setResults(null);
+  }
+
+  function onDrop(e: React.DragEvent<HTMLLabelElement>) {
+    e.preventDefault();
+    setDragging(false);
+    const f = e.dataTransfer.files[0];
+    if (f) processFile(f);
+  }
+
+  return (
+    <>
+      <section className="bg-card border border-border rounded-xl card-lift p-5 space-y-4">
+        <div className="flex items-center gap-3 flex-wrap">
+          <span className="text-xs text-muted-foreground font-semibold">Import into session:</span>
+          <select
+            value={targetSessionId}
+            onChange={(e) => setTargetSessionId(e.target.value)}
+            className="h-8 rounded-md border border-input bg-card px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
+          >
+            {event.sessions.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} ({s.pax} pax)
+              </option>
+            ))}
+          </select>
+          <div className="ml-auto inline-flex p-0.5 rounded-md bg-muted gap-0.5">
+            {(["pdf", "paste"] as const).map((m) => (
+              <button
+                key={m}
+                onClick={() => setMode(m)}
+                className={`px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                  mode === m ? "bg-brand text-white" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {m === "pdf" ? "PDF Drop" : "Paste Text"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {mode === "pdf" ? (
+          <label
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={onDrop}
+            onClick={() => !processing && fileRef.current?.click()}
+            className={`block border-2 border-dashed rounded-xl py-10 px-5 text-center cursor-pointer transition-colors ${
+              dragging ? "border-brand bg-brand/15" : "border-brand/40 bg-brand/5 hover:bg-brand/10"
+            }`}
+          >
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/pdf"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) processFile(f);
+                e.target.value = "";
+              }}
+            />
+            {processing ? (
+              <>
+                <Loader2 className="h-6 w-6 mx-auto animate-spin text-brand mb-2" />
+                <div className="font-bold text-brand">Reading PDF…</div>
+                <div className="text-xs text-muted-foreground mt-1">Matching dishes from 201-recipe master</div>
+              </>
+            ) : (
+              <>
+                <FileText className="h-6 w-6 mx-auto text-brand mb-2" />
+                <div className="font-bold text-brand">Drop menu PDF here — get full cost in &lt;2 min</div>
+                <div className="text-xs text-muted-foreground mt-1">
+                  Drag &amp; drop or click to browse · auto-matches dishes, calculates per-plate cost
+                </div>
+                <span className="inline-block mt-3 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider">
+                  Sales Shortcut
+                </span>
+              </>
+            )}
+          </label>
+        ) : (
+          <div className="border-2 border-dashed border-border rounded-xl p-4 bg-muted/30">
+            <div className="text-xs text-muted-foreground mb-2 font-medium">
+              Paste dish names below (one per line). Open the PDF, select all (Ctrl+A), copy, paste here.
+            </div>
+            <textarea
+              value={pasteText}
+              onChange={(e) => setPasteText(e.target.value)}
+              placeholder={"Steam Engine Mutton Dum Biryani\nKheema Cutlet\nAchari Fish Tikka\n…"}
+              className="w-full min-h-[140px] p-3 border border-border rounded-md bg-card text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand resize-y"
+            />
+            <div className="flex items-center gap-3 mt-3">
+              <button
+                onClick={() => {
+                  if (!pasteText.trim()) return;
+                  runMatch(
+                    pasteText.split(/\n/).map((l) => l.trim()).filter((l) => l.length > 2),
+                    "Pasted text",
+                  );
+                  setPasteText("");
+                  setMode("pdf");
+                }}
+                disabled={!pasteText.trim()}
+                className="px-4 py-2 rounded-md bg-brand text-white hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold transition-colors cursor-pointer"
+              >
+                Match {pasteText.split("\n").filter((l) => l.trim().length > 3).length} lines
+              </button>
+              <span className="text-[11px] text-muted-foreground">Matches against 201 TSE recipes</span>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {results && (
+        <div
+          className="fixed inset-0 z-[100] bg-foreground/60 backdrop-blur-sm flex items-center justify-center p-6"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setResults(null);
+          }}
+        >
+          <div className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-3 border-b border-border flex items-center gap-2">
+              <FileText className="h-5 w-5 text-brand" />
+              <h3 className="font-bold text-foreground">
+                {results.matched.length} dishes matched from &ldquo;{results.fileName}&rdquo;
+              </h3>
+              <button
+                onClick={() => setResults(null)}
+                className="ml-auto p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-5">
+              {results.matched.length === 0 ? (
+                <div className="py-12 text-center text-sm text-muted-foreground">
+                  No TSE dishes found. Try Paste Text mode or add dishes manually in Production tab.
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs text-muted-foreground font-semibold">
+                      Check / uncheck dishes to add
+                    </span>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => {
+                          const s: Record<string, boolean> = {};
+                          for (const m of results.matched) s[m.code] = true;
+                          setSel(s);
+                        }}
+                        className="px-2.5 py-1 text-xs font-semibold rounded border border-border hover:bg-muted transition cursor-pointer"
+                      >
+                        Select all
+                      </button>
+                      <button
+                        onClick={() => {
+                          const s: Record<string, boolean> = {};
+                          for (const m of results.matched) s[m.code] = false;
+                          setSel(s);
+                        }}
+                        className="px-2.5 py-1 text-xs font-semibold rounded border border-border hover:bg-muted transition cursor-pointer"
+                      >
+                        None
+                      </button>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    {results.matched.map((m) => {
+                      const targetSess = event.sessions.find((s) => s.id === targetSessionId);
+                      const already = targetSess?.selectedDishCodes.includes(m.code) ?? false;
+                      return (
+                        <label
+                          key={m.code}
+                          className={`flex items-center gap-3 px-3 py-2 rounded-md border transition cursor-pointer ${
+                            already
+                              ? "opacity-50 cursor-not-allowed border-border bg-muted/30"
+                              : "border-border hover:border-brand/40 hover:bg-brand/5"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={!!sel[m.code]}
+                            disabled={already}
+                            onChange={(e) => {
+                              if (!already) setSel((s) => ({ ...s, [m.code]: e.target.checked }));
+                            }}
+                            className="h-4 w-4 accent-brand cursor-pointer"
+                          />
+                          <code className="text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded font-mono">
+                            {m.code}
+                          </code>
+                          <span className="flex-1 font-medium text-sm text-foreground">{m.name}</span>
+                          <span className="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">
+                            {Math.round(m.score * 100)}%
+                          </span>
+                          {already && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-muted text-foreground/60 uppercase tracking-wider">
+                              in menu
+                            </span>
+                          )}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </div>
+            <div className="px-5 py-3 border-t-2 border-brand bg-brand/5 flex items-center gap-3">
+              <button
+                onClick={() => setResults(null)}
+                className="px-4 py-2 rounded-md border border-border bg-card hover:bg-muted text-sm font-medium transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <div className="ml-auto text-xs text-muted-foreground">
+                {Object.values(sel).filter(Boolean).length} selected
+              </div>
+              <button
+                onClick={confirmAdd}
+                disabled={!Object.values(sel).some(Boolean)}
+                className="px-5 py-2 rounded-md bg-brand text-white hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold transition-colors cursor-pointer"
+              >
+                Add {Object.values(sel).filter(Boolean).length} dishes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

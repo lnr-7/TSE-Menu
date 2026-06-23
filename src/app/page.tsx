@@ -13,7 +13,7 @@ import { TseLogo } from "@/components/tse-logo";
 import { supabase } from "@/lib/supabase";
 import { useTheme } from "@/lib/theme";
 import { loginSchema, type LoginFormData, type LoginResponse } from "@/lib/types";
-import { setUser, getUser, getDepartmentRoute } from "@/lib/auth";
+import { setUser, getUser } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -31,7 +31,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     const user = getUser();
-    if (user) router.replace(getDepartmentRoute(user.department));
+    if (user) router.replace("/dashboard");
   }, [router]);
 
   async function onSubmit(data: LoginFormData) {
@@ -50,7 +50,7 @@ export default function LoginPage() {
       const response = result as LoginResponse;
       if (response.success && response.user) {
         setUser(response.user);
-        router.push(getDepartmentRoute(response.user.department));
+        router.push("/dashboard");
       } else {
         setServerError(response.error || "Login failed");
       }
