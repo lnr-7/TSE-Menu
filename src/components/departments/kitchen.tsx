@@ -1,20 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Clock, AlertTriangle, Activity, Users, FileText, Trash2, BookOpen, Truck, ChefHat, LayoutDashboard, UtensilsCrossed } from "lucide-react";
+import { Clock, AlertTriangle, Activity, Users, FileText, Trash2, BookOpen, Truck, ChefHat, LayoutDashboard } from "lucide-react";
 import { StatCard } from "@/components/stat-card";
 import { DashboardPanel, DataTable, StatusTag, ActivityList, QuickAction, Section } from "@/components/dashboard-panel";
 import { YieldEstimator } from "@/components/kitchen/yield-estimator";
-import { MasterItems } from "@/components/kitchen/master-items";
 
-type Tab = "dashboard" | "yield" | "master";
+type Tab = "dashboard" | "yield";
 
 export function KitchenContent() {
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
 
   const tabs: { id: Tab; icon: typeof LayoutDashboard; label: string }[] = [
     { id: "dashboard", icon: LayoutDashboard, label: "Dashboard" },
-    { id: "master", icon: UtensilsCrossed, label: "Master Items" },
     { id: "yield", icon: ChefHat, label: "Yield Estimation" },
   ];
 
@@ -92,8 +90,6 @@ export function KitchenContent() {
           </div>
         </>
       )}
-
-      {activeTab === "master" && <MasterItems />}
 
       {activeTab === "yield" && <YieldEstimator />}
     </div>

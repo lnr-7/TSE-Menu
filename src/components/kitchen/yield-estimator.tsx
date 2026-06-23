@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Search, ChefHat, Scale, Users, Package, ArrowRight, X, Loader2, LayoutGrid } from "lucide-react";
+import { Search, ChefHat, Scale, Users, Package, ArrowRight, X, Loader2, ChevronDown, ChevronRight } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { getPortionForCategory } from "@/lib/portion-standards";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Section } from "@/components/dashboard-panel";
-import { CategoryBrowser, type BrowseRecipe } from "@/components/kitchen/category-browser";
 
 interface Ingredient {
   name: string;
@@ -36,7 +35,6 @@ export function YieldEstimator() {
   const [actualYield, setActualYield] = useState("");
   const [searching, setSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [showBrowser, setShowBrowser] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -46,14 +44,7 @@ export function YieldEstimator() {
       .select("id, item_name, menu_code, menu_category, total_yield_kg, total_cost_100pax, ingredients_json")
       .eq("id", id)
       .single();
-    if (data) {
-      selectRecipe(data as Recipe);
-      setShowBrowser(false);
-    }
-  }
-
-  function handleBrowseSelect(recipe: BrowseRecipe) {
-    loadRecipeFull(recipe.id);
+    if (data) selectRecipe(data as Recipe);
   }
 
   useEffect(() => {
@@ -136,32 +127,27 @@ export function YieldEstimator() {
 
   return (
     <div className="space-y-8">
-      {showBrowser && (
-        <CategoryBrowser onSelect={handleBrowseSelect} onClose={() => setShowBrowser(false)} />
-      )}
-
-      {/* Search + Browse */}
+      {/* Search */}
       <Section title="Find Recipe">
-        <div className="flex gap-2.5">
-          <div className="relative flex-1" ref={dropdownRef}>
-            <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(e) => handleSearch(e.target.value)}
-                onFocus={() => results.length > 0 && setShowDropdown(true)}
-                placeholder="Search by item name... e.g. Biryani, Paneer, Dal"
-                className="pl-10 pr-10 h-12 text-base"
-              />
-              {searching && (
-                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground animate-spin" />
-              )}
-              {selected && !searching && (
-                <button onClick={clearSelection} className="absolute right-3 top-1/2 -translate-y-1/2">
-                  <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-                </button>
-              )}
-            </div>
+        <div className="relative" ref={dropdownRef}>
+          <div className="relative">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => handleSearch(e.target.value)}
+              onFocus={() => results.length > 0 && setShowDropdown(true)}
+              placeholder="Search by item name... e.g. Biryani, Paneer, Dal"
+              className="pl-10 pr-10 h-12 text-base"
+            />
+            {searching && (
+              <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground animate-spin" />
+            )}
+            {selected && !searching && (
+              <button onClick={clearSelection} className="absolute right-3 top-1/2 -translate-y-1/2">
+                <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+              </button>
+            )}
+          </div>
 
           {showDropdown && results.length > 0 && (
             <div className="absolute z-50 w-full mt-1 bg-card border border-border rounded-lg shadow-lg max-h-64 overflow-y-auto">
@@ -193,17 +179,13 @@ export function YieldEstimator() {
               No recipes found for &ldquo;{query}&rdquo;
             </div>
           )}
-          </div>
-
-          <button
-            onClick={() => setShowBrowser(true)}
-            className="h-12 px-5 rounded-md bg-brand text-white font-medium text-sm flex items-center gap-2 hover:bg-brand-dark transition-colors cursor-pointer shrink-0 shadow-sm"
-          >
-            <LayoutGrid className="h-4 w-4" />
-            Browse Menu
-          </button>
         </div>
       </Section>
+
+      {/* Inline Browse by Category */}
+      {!selected && (
+        <InlineMenuBrowser onSelect={(id) => loadRecipeFull(id)} />
+      )}
 
       {selected && (
         <>
@@ -518,5 +500,112 @@ export function YieldEstimator() {
         </div>
       )}
     </div>
+  );
+}
+
+interface BrowseItem {
+  id: number;
+  item_name: string;
+  menu_code: string;
+  menu_category: string | null;
+  total_yield_kg: number | null;
+  total_cost_100pax: number | null;
+}
+
+function InlineMenuBrowser({ onSelect }: { onSelect: (id: number) => void }) {
+  const [items, setItems] = useState<BrowseItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("recipes")
+        .select("id, item_name, menu_code, menu_category, total_yield_kg, total_cost_100pax")
+        .order("menu_category")
+        .order("item_name");
+      setItems((data as BrowseItem[]) ?? []);
+      setLoading(false);
+    })();
+  }, []);
+
+  const grouped = new Map<string, BrowseItem[]>();
+  for (const item of items) {
+    const cat = item.menu_category ?? "Uncategorized";
+    if (!grouped.has(cat)) grouped.set(cat, []);
+    grouped.get(cat)!.push(item);
+  }
+  const categories = Array.from(grouped.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+
+  function toggle(cat: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(cat)) next.delete(cat);
+      else next.add(cat);
+      return next;
+    });
+  }
+
+  return (
+    <Section title="Or Browse by Category">
+      {loading ? (
+        <div className="flex items-center justify-center py-12 text-muted-foreground">
+          <Loader2 className="h-5 w-5 animate-spin mr-2" />
+          Loading menu...
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {categories.map(([catName, catItems]) => {
+            const isOpen = expanded.has(catName);
+            return (
+              <div key={catName} className="rounded-xl overflow-hidden border border-border bg-card card-lift">
+                <button
+                  onClick={() => toggle(catName)}
+                  className="w-full flex items-center justify-between px-5 py-4 bg-muted/40 hover:bg-muted transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-3">
+                    {isOpen ? (
+                      <ChevronDown className="h-4 w-4 text-brand shrink-0" />
+                    ) : (
+                      <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                    )}
+                    <span className="text-sm font-semibold text-foreground uppercase tracking-wider">
+                      {catName}
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-bold text-brand bg-brand/10 px-2.5 py-1 rounded-full">
+                    {catItems.length} items
+                  </span>
+                </button>
+
+                {isOpen && (
+                  <div className="divide-y divide-border">
+                    {catItems.map((item) => (
+                      <button
+                        key={item.id}
+                        onClick={() => onSelect(item.id)}
+                        className="w-full text-left px-5 py-3 hover:bg-brand/5 transition-colors cursor-pointer group flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <code className="text-[10px] bg-brand/10 text-brand px-1.5 py-0.5 rounded shrink-0 font-mono">
+                            {item.menu_code}
+                          </code>
+                          <span className="text-sm text-foreground truncate group-hover:text-brand transition-colors">
+                            {item.item_name}
+                          </span>
+                        </div>
+                        <div className="text-xs text-muted-foreground font-mono shrink-0">
+                          {item.total_yield_kg ? `${item.total_yield_kg} kg` : "—"}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </Section>
   );
 }

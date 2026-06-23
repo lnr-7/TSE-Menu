@@ -78,14 +78,9 @@ export default function LoginPage() {
       </button>
 
       <div className="w-full max-w-[420px] px-5 relative z-10">
-        {/* Logo on dark plaque */}
-        <div className="flex justify-center mb-8">
-          <div
-            className="rounded-2xl px-10 py-7 shadow-xl"
-            style={{ background: "linear-gradient(135deg, #2A1F12 0%, #4A3422 100%)" }}
-          >
-            <TseLogo size={160} />
-          </div>
+        {/* Clean logo, no background */}
+        <div className="flex justify-center mb-10">
+          <TseLogo size={200} />
         </div>
 
         {/* Form Card */}

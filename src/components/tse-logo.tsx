@@ -4,10 +4,10 @@ export function TseLogo({ size = 80, showText = true }: { size?: number; showTex
   if (showText) {
     return (
       <Image
-        src="/tse-logo.jpg"
+        src="/tse-logo.png"
         alt="The Steam Engine Catering"
         width={size}
-        height={Math.round(size * 0.7)}
+        height={Math.round(size * 0.8)}
         className="object-contain"
         priority
       />
