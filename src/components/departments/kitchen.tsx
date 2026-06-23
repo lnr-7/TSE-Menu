@@ -1,43 +1,47 @@
 "use client";
 
 import { useState } from "react";
-import { Clock, AlertTriangle, Activity, Users, FileText, Trash2, BookOpen, Truck, ChefHat, LayoutDashboard } from "lucide-react";
+import { Clock, AlertTriangle, Activity, Users, FileText, Trash2, BookOpen, Truck, ChefHat, LayoutDashboard, UtensilsCrossed } from "lucide-react";
 import { StatCard } from "@/components/stat-card";
 import { DashboardPanel, DataTable, StatusTag, ActivityList, QuickAction, Section } from "@/components/dashboard-panel";
 import { YieldEstimator } from "@/components/kitchen/yield-estimator";
+import { MasterItems } from "@/components/kitchen/master-items";
+
+type Tab = "dashboard" | "yield" | "master";
 
 export function KitchenContent() {
-  const [activeTab, setActiveTab] = useState<"dashboard" | "yield">("dashboard");
+  const [activeTab, setActiveTab] = useState<Tab>("dashboard");
+
+  const tabs: { id: Tab; icon: typeof LayoutDashboard; label: string }[] = [
+    { id: "dashboard", icon: LayoutDashboard, label: "Dashboard" },
+    { id: "master", icon: UtensilsCrossed, label: "Master Items" },
+    { id: "yield", icon: ChefHat, label: "Yield Estimation" },
+  ];
 
   return (
     <div className="space-y-10">
       {/* Tab Switcher */}
       <div className="flex gap-1 p-1 bg-muted border border-border rounded-lg w-fit">
-        <button
-          onClick={() => setActiveTab("dashboard")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${
-            activeTab === "dashboard"
-              ? "bg-card text-foreground shadow-sm border border-border"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <LayoutDashboard className="h-4 w-4" />
-          Dashboard
-        </button>
-        <button
-          onClick={() => setActiveTab("yield")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${
-            activeTab === "yield"
-              ? "bg-card text-foreground shadow-sm border border-border"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <ChefHat className="h-4 w-4" />
-          Yield Estimation
-        </button>
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${
+                activeTab === tab.id
+                  ? "bg-card text-foreground shadow-sm border border-border"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
-      {activeTab === "dashboard" ? (
+      {activeTab === "dashboard" && (
         <>
           <Section title="Overview">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -86,9 +90,11 @@ export function KitchenContent() {
             </Section>
           </div>
         </>
-      ) : (
-        <YieldEstimator />
       )}
+
+      {activeTab === "master" && <MasterItems />}
+
+      {activeTab === "yield" && <YieldEstimator />}
     </div>
   );
 }

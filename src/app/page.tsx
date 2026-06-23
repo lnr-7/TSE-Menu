@@ -75,14 +75,16 @@ export default function LoginPage() {
       </button>
 
       <div className="w-full max-w-[400px] px-5">
-        {/* Logo */}
+        {/* Logo on dark pill */}
         <div className="flex justify-center mb-10">
-          <TseLogo size={120} />
+          <div className="bg-brand-brown rounded-2xl px-8 py-6">
+            <TseLogo size={140} />
+          </div>
         </div>
 
         {/* Form Card */}
         <div className="bg-card border border-border rounded-xl p-8">
-          <h2 className="text-base font-semibold text-foreground text-center mb-1">
+          <h2 className="font-heading text-xl text-foreground text-center mb-1 italic">
             Staff Portal
           </h2>
           <p className="text-sm text-muted-foreground text-center mb-6">
@@ -143,7 +145,7 @@ export default function LoginPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-11 bg-brand text-white font-semibold hover:bg-brand/90 transition-colors cursor-pointer"
+              className="w-full h-11 bg-brand text-white font-semibold hover:bg-brand-dark transition-colors cursor-pointer"
             >
               {isSubmitting ? (
                 <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
