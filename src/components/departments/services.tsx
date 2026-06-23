@@ -6,7 +6,7 @@ export function ServicesContent() {
   return (
     <div className="space-y-10">
       <Section title="Overview">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:max-w-3xl lg:ml-auto">
           <StatCard icon={Users} value="42" label="Staff Deployed Today" />
           <StatCard icon={CheckCircle} value="3" label="Events Serviced" />
           <StatCard icon={Clock} value="2" label="Upcoming Today" />

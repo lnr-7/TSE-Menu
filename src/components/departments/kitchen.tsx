@@ -43,7 +43,7 @@ export function KitchenContent() {
       {activeTab === "dashboard" && (
         <>
           <Section title="Overview">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:max-w-3xl lg:ml-auto">
               <StatCard icon={Clock} value="5" label="Events Today" />
               <StatCard icon={AlertTriangle} value="₹1.2L" label="Wastage This Week" />
               <StatCard icon={Activity} value="182" label="Active Recipes" />

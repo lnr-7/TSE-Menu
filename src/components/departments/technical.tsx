@@ -6,7 +6,7 @@ export function TechnicalContent() {
   return (
     <div className="space-y-10">
       <Section title="Overview">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:max-w-3xl lg:ml-auto">
           <StatCard icon={Users} value="16" label="Registered Users" />
           <StatCard icon={CheckCircle} value="99.8%" label="System Uptime" />
           <StatCard icon={AlertTriangle} value="0" label="Critical Errors" />

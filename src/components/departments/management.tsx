@@ -6,7 +6,7 @@ export function ManagementContent() {
   return (
     <div className="space-y-10">
       <Section title="Overview">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:max-w-3xl lg:ml-auto">
           <StatCard icon={IndianRupee} value="₹42.8L" label="Revenue — June" />
           <StatCard icon={TrendingUp} value="64" label="Events This Month" />
           <StatCard icon={AlertTriangle} value="₹9.05L" label="Total Wastage Cost" />

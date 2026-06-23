@@ -6,7 +6,7 @@ export function StoresContent() {
   return (
     <div className="space-y-10">
       <Section title="Overview">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:max-w-3xl lg:ml-auto">
           <StatCard icon={Package} value="271" label="Items in Stock" />
           <StatCard icon={AlertTriangle} value="14" label="Low Stock Alerts" />
           <StatCard icon={IndianRupee} value="₹8.4L" label="Stock Value" />

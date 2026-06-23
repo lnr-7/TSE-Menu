@@ -6,7 +6,7 @@ export function SalesContent() {
   return (
     <div className="space-y-10">
       <Section title="Overview">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:max-w-3xl lg:ml-auto">
           <StatCard icon={Calendar} value="12" label="Upcoming Events" />
           <StatCard icon={Users} value="8,400" label="Total Pax This Week" />
           <StatCard icon={IndianRupee} value="₹18.5L" label="Confirmed Revenue" />
