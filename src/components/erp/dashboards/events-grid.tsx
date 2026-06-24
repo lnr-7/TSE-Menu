@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Plus, Calendar, Users, MapPin, ChevronRight } from "lucide-react";
+import { Plus, Calendar, Users, MapPin, ChevronRight, Loader2, CloudOff } from "lucide-react";
 import { useEvents } from "@/lib/event-store";
 import { computeEvent, inr0 } from "@/lib/compute";
 import type { EventRec } from "@/lib/erp-types";
@@ -20,8 +20,17 @@ export function EventsGrid({
   hideCreateCta?: boolean;
 }) {
   const router = useRouter();
-  const { events: allEvents } = useEvents();
+  const { events: allEvents, loading, error } = useEvents();
   const events = filter ? allEvents.filter(filter) : allEvents;
+
+  if (loading && events.length === 0) {
+    return (
+      <div className="bg-card border border-border rounded-2xl px-6 py-16 text-center">
+        <Loader2 className="h-5 w-5 text-brand animate-spin mx-auto mb-3" />
+        <p className="text-sm text-muted-foreground">Loading events from Supabase…</p>
+      </div>
+    );
+  }
 
   if (events.length === 0) {
     return (
@@ -48,6 +57,13 @@ export function EventsGrid({
   }
 
   return (
+    <div className="space-y-3">
+      {error && (
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-2.5 text-xs text-amber-700 dark:text-amber-300 inline-flex items-center gap-2">
+          <CloudOff className="h-3.5 w-3.5" />
+          <span>{error} · showing cached events.</span>
+        </div>
+      )}
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {events.map((e) => {
         const c = computeEvent(e);
@@ -96,6 +112,7 @@ export function EventsGrid({
           </button>
         );
       })}
+    </div>
     </div>
   );
 }
