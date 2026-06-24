@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   DollarSign,
   ChefHat,
@@ -41,17 +41,34 @@ interface Props {
   event: EventRec;
   computed: ComputedEvent;
   userDepartment: Department;
+  defaultTabId?: string;
   onUpdate: (patch: (e: EventRec) => EventRec) => void;
 }
 
-export function EventTabs({ event, computed, userDepartment, onUpdate }: Props) {
+export function EventTabs({ event, computed, userDepartment, defaultTabId, onUpdate }: Props) {
   const visibleTabs = TABS.filter((t) => t.visibleTo === "all" || t.visibleTo.includes(userDepartment));
-  const [activeId, setActiveId] = useState(visibleTabs[0]?.id ?? "sales");
+  const initialId = (() => {
+    if (typeof window !== "undefined") {
+      const hash = window.location.hash.replace("#", "");
+      if (hash && visibleTabs.some((t) => t.id === hash)) return hash;
+    }
+    if (defaultTabId && visibleTabs.some((t) => t.id === defaultTabId)) return defaultTabId;
+    return visibleTabs[0]?.id ?? "sales";
+  })();
+  const [activeId, setActiveId] = useState(initialId);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const newHash = `#${activeId}`;
+    if (window.location.hash !== newHash) {
+      history.replaceState(null, "", newHash);
+    }
+  }, [activeId]);
 
   return (
     <>
       <div className="border-b border-border bg-card">
-        <div className="max-w-[1400px] mx-auto px-6 flex gap-1 overflow-x-auto">
+        <div className="px-7 flex gap-1 overflow-x-auto">
           {visibleTabs.map((t) => {
             const Icon = t.icon;
             const on = activeId === t.id;
@@ -73,7 +90,7 @@ export function EventTabs({ event, computed, userDepartment, onUpdate }: Props) 
         </div>
       </div>
 
-      <main className="flex-1 max-w-[1400px] mx-auto w-full px-6 py-8">
+      <main className="flex-1 w-full px-7 py-8">
         {activeId === "sales" && <SalesTab event={event} computed={computed} onUpdate={onUpdate} />}
         {activeId === "prod" && <ProductionTab event={event} computed={computed} onUpdate={onUpdate} />}
         {activeId === "stores" && <StoresTab event={event} computed={computed} onUpdate={onUpdate} />}

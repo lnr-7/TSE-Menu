@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { DEMO_EVENTS } from "@/data/events-seed";
 import type { EventRec } from "@/lib/erp-types";
 
-const KEY = "tse_erp_events_v1";
+const KEY = "tse_erp_events_v2";
 
 interface EventStore {
   events: EventRec[];
