@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TseLogo } from "@/components/tse-logo";
-import Balatro from "@/components/ui/effects/balatro";
+import Grainient from "@/components/ui/effects/grainient";
 import { supabase } from "@/lib/supabase";
 import { useTheme } from "@/lib/theme";
 import { loginSchema, type LoginFormData, type LoginResponse } from "@/lib/types";
@@ -64,20 +64,25 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-[#14100C]">
       {/* WebGL shader background */}
       <div className="absolute inset-0 z-0">
-        <Balatro
-          color1="#ef9700"
-          color2="#f1b53d"
-          color3="#1a1208"
-          pixelFilter={650}
-          spinSpeed={4.5}
-          contrast={3.2}
-          lighting={0.45}
-          isRotate={false}
-          mouseInteraction
+        <Grainient
+          color1="#a76d12"
+          color2="#ef9700"
+          color3="#f1b53d"
+          timeSpeed={0.25}
+          warpStrength={1.0}
+          warpFrequency={5.0}
+          warpSpeed={2.0}
+          warpAmplitude={50.0}
+          rotationAmount={500.0}
+          noiseScale={2.0}
+          grainAmount={0.1}
+          grainScale={2.0}
+          contrast={1.5}
+          zoom={0.9}
         />
       </div>
       {/* dim overlay so form contrasts */}
-      <div className="absolute inset-0 z-[1] bg-black/35 pointer-events-none" />
+      <div className="absolute inset-0 z-[1] bg-black/30 pointer-events-none" />
 
       <button
         onClick={toggle}
