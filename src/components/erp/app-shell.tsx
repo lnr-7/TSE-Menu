@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { LayoutDashboard, CalendarRange, BookOpen, Sun, Moon, LogOut, Settings } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -49,6 +50,9 @@ const NAV: NavItem[] = [
   },
 ];
 
+const COLLAPSED_W = 56;
+const EXPANDED_W = 200;
+
 export function AppShell({
   user,
   children,
@@ -60,27 +64,39 @@ export function AppShell({
   const pathname = usePathname();
   const { theme, toggle } = useTheme();
   const deptCfg = DEPARTMENT_CONFIG[user.department];
+  const [open, setOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background flex">
       {/* Sidebar */}
       <aside
-        className="fixed inset-y-0 left-0 w-[72px] z-40 flex flex-col items-center py-5 border-r"
+        onMouseEnter={() => setOpen(true)}
+        onMouseLeave={() => setOpen(false)}
+        className="fixed inset-y-0 left-0 z-40 flex flex-col py-4 border-r overflow-hidden"
         style={{
+          width: open ? EXPANDED_W : COLLAPSED_W,
+          transition: "width 250ms cubic-bezier(0.4,0,0.2,1)",
           backgroundColor: "var(--header)",
           color: "var(--header-foreground)",
           borderColor: "var(--header-border)",
         }}
       >
+        {/* Logo */}
         <button
           onClick={() => router.push("/dashboard")}
-          className="cursor-pointer mb-6 hover:opacity-80 transition-opacity"
+          className="cursor-pointer mb-5 hover:opacity-80 transition-opacity flex items-center justify-center shrink-0"
           title="The Steam Engine"
+          style={{ height: 50 }}
         >
-          <TseBrandLogo size={56} textColor="#ffffff" outlineColor="#ef9700" />
+          {open ? (
+            <TseBrandLogo size={52} textColor="#ffffff" outlineColor="#ef9700" />
+          ) : (
+            <TseBrandLogo size={38} textColor="#ffffff" outlineColor="#ef9700" />
+          )}
         </button>
 
-        <nav className="flex-1 flex flex-col gap-1.5 w-full px-2">
+        {/* Nav */}
+        <nav className="flex-1 flex flex-col gap-1 px-2">
           {NAV.map((item) => {
             const Icon = item.icon;
             const on = item.match(pathname);
@@ -88,52 +104,91 @@ export function AppShell({
               <button
                 key={item.id}
                 onClick={() => router.push(item.href)}
-                className={`relative w-full aspect-square rounded-lg grid place-items-center transition-colors cursor-pointer group ${
+                className={`relative flex items-center gap-3 rounded-lg transition-colors cursor-pointer overflow-hidden ${
                   on
                     ? "bg-brand text-white shadow-md shadow-brand/30"
                     : "hover:bg-white/8 text-white/65 hover:text-white"
                 }`}
-                title={item.label}
+                style={{
+                  height: 40,
+                  paddingLeft: open ? 12 : 0,
+                  justifyContent: open ? "flex-start" : "center",
+                }}
+                title={open ? undefined : item.label}
               >
-                <Icon className="h-[18px] w-[18px]" />
-                <span className="absolute left-full ml-3 px-2.5 py-1 bg-foreground text-background text-xs font-semibold rounded-md whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50 shadow-lg">
-                  {item.label}
-                </span>
+                <Icon className="h-[18px] w-[18px] shrink-0" />
+                {open && (
+                  <span className="text-sm font-medium whitespace-nowrap">{item.label}</span>
+                )}
               </button>
             );
           })}
         </nav>
 
-        <div className="flex flex-col gap-2 items-center mt-auto">
+        {/* Bottom */}
+        <div className="flex flex-col gap-1.5 px-2 mt-auto">
           <button
             onClick={toggle}
-            className="w-10 h-10 rounded-lg grid place-items-center hover:bg-white/10 text-white/65 hover:text-white transition-colors cursor-pointer"
-            title="Toggle theme"
+            className="flex items-center gap-3 rounded-lg hover:bg-white/10 text-white/65 hover:text-white transition-colors cursor-pointer overflow-hidden"
+            style={{
+              height: 38,
+              paddingLeft: open ? 12 : 0,
+              justifyContent: open ? "flex-start" : "center",
+            }}
+            title={open ? undefined : "Toggle theme"}
           >
-            {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+            {theme === "dark" ? <Sun className="h-[18px] w-[18px] shrink-0" /> : <Moon className="h-[18px] w-[18px] shrink-0" />}
+            {open && <span className="text-xs font-medium whitespace-nowrap">{theme === "dark" ? "Light mode" : "Dark mode"}</span>}
           </button>
           <button
             onClick={() => {
               clearUser();
               router.replace("/");
             }}
-            className="w-10 h-10 rounded-lg grid place-items-center hover:bg-destructive/30 text-white/65 hover:text-white transition-colors cursor-pointer"
-            title="Sign out"
+            className="flex items-center gap-3 rounded-lg hover:bg-destructive/30 text-white/65 hover:text-white transition-colors cursor-pointer overflow-hidden"
+            style={{
+              height: 38,
+              paddingLeft: open ? 12 : 0,
+              justifyContent: open ? "flex-start" : "center",
+            }}
+            title={open ? undefined : "Sign out"}
           >
-            <LogOut className="h-[18px] w-[18px]" />
+            <LogOut className="h-[18px] w-[18px] shrink-0" />
+            {open && <span className="text-xs font-medium whitespace-nowrap">Sign out</span>}
           </button>
+
+          {/* User avatar */}
           <div
-            className="mt-2 w-10 h-10 rounded-full grid place-items-center font-bold text-xs uppercase shadow-md"
-            style={{ backgroundColor: deptCfg.accent, color: "#1a1208" }}
-            title={`${user.full_name} · ${deptCfg.label}`}
+            className="flex items-center gap-3 mt-1 overflow-hidden"
+            style={{
+              paddingLeft: open ? 4 : 0,
+              justifyContent: open ? "flex-start" : "center",
+            }}
           >
-            {user.full_name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
+            <div
+              className="w-9 h-9 rounded-full grid place-items-center font-bold text-[11px] uppercase shadow-md shrink-0"
+              style={{ backgroundColor: deptCfg.accent, color: "#1a1208" }}
+              title={`${user.full_name} · ${deptCfg.label}`}
+            >
+              {user.full_name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
+            </div>
+            {open && (
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
+                <div className="text-[10px] text-white/50 truncate">{deptCfg.label}</div>
+              </div>
+            )}
           </div>
         </div>
       </aside>
 
-      {/* Main */}
-      <div className="flex-1 ml-[72px] min-w-0 flex flex-col">{children}</div>
+      {/* Main — margin matches collapsed width, content never shifts */}
+      <div
+        className="flex-1 min-w-0 flex flex-col"
+        style={{ marginLeft: COLLAPSED_W }}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -170,7 +225,6 @@ export function AppHeader({
   );
 }
 
-// Logo component for use in login / standalone
 export function AppLogoWordmark() {
   return (
     <div className="inline-flex items-center gap-2.5">
