@@ -65,6 +65,9 @@ export function AppShell({
   const { theme, toggle } = useTheme();
   const deptCfg = DEPARTMENT_CONFIG[user.department];
   const [open, setOpen] = useState(false);
+  const isDark = theme === "dark";
+  const collapsedIconColor = isDark ? "text-white/70 hover:text-white" : "text-foreground/70 hover:text-foreground";
+  const collapsedActiveColor = "bg-brand text-white shadow-md shadow-brand/30";
 
   return (
     <div className="min-h-screen bg-background">
@@ -81,14 +84,17 @@ export function AppShell({
           borderRight: open ? "1px solid var(--header-border)" : "none",
         }}
       >
-        {/* Collapsed: thin accent strip with 3 dots */}
         {/* Logo */}
         <button
           onClick={() => router.push("/dashboard")}
           className="cursor-pointer mb-4 hover:opacity-80 transition-opacity flex items-center justify-center shrink-0"
           title="The Steam Engine"
         >
-          <TseBrandLogo size={open ? 52 : 30} textColor="#ffffff" outlineColor="#ef9700" />
+          <TseBrandLogo
+            size={open ? 52 : 30}
+            textColor={open ? "#ffffff" : isDark ? "#ffffff" : "#1a1208"}
+            outlineColor="#ef9700"
+          />
         </button>
 
         {/* Nav */}
@@ -102,8 +108,8 @@ export function AppShell({
                 onClick={() => router.push(item.href)}
                 className={`relative flex items-center gap-3 rounded-lg transition-colors cursor-pointer overflow-hidden ${
                   on
-                    ? "bg-brand text-white shadow-md shadow-brand/30"
-                    : "hover:bg-white/8 text-white/65 hover:text-white"
+                    ? collapsedActiveColor
+                    : open ? "hover:bg-white/8 text-white/65 hover:text-white" : collapsedIconColor
                 }`}
                 style={{
                   height: 36,
@@ -123,7 +129,9 @@ export function AppShell({
         <div className="flex flex-col gap-1 px-1.5 mt-auto">
           <button
             onClick={toggle}
-            className="flex items-center gap-3 rounded-lg hover:bg-white/10 text-white/65 hover:text-white transition-colors cursor-pointer overflow-hidden"
+            className={`flex items-center gap-3 rounded-lg transition-colors cursor-pointer overflow-hidden ${
+              open ? "hover:bg-white/10 text-white/65 hover:text-white" : collapsedIconColor
+            }`}
             style={{
               height: 34,
               paddingLeft: open ? 12 : 0,
@@ -139,7 +147,9 @@ export function AppShell({
               clearUser();
               router.replace("/");
             }}
-            className="flex items-center gap-3 rounded-lg hover:bg-destructive/30 text-white/65 hover:text-white transition-colors cursor-pointer overflow-hidden"
+            className={`flex items-center gap-3 rounded-lg hover:bg-destructive/30 transition-colors cursor-pointer overflow-hidden ${
+              open ? "text-white/65 hover:text-white" : collapsedIconColor
+            }`}
             style={{
               height: 34,
               paddingLeft: open ? 12 : 0,
