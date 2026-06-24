@@ -78,6 +78,12 @@ export interface EventRec {
   sessions: Session[];
   wastageLog?: WastageLog;
   stockStatus?: Record<string, "received" | "short" | "pending">;
+  // Kitchen-entered yields per dish code: { estKg from BOM (auto), actualKg manual after cook }
+  yields?: Record<string, { estKg: number; actualKg: number; note?: string; savedAt?: string }>;
+  // Stores per-ingredient stock check (key matches IndentLine.key)
+  stockChecks?: Record<string, { inStock: boolean; checkedAt?: string }>;
+  // Stores has raised an indent for short items
+  indentRaised?: { at: string; shortKeys: string[] };
 }
 
 // Compute output shapes
