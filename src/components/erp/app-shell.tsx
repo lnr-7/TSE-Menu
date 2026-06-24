@@ -4,6 +4,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { LayoutDashboard, CalendarRange, BookOpen, Sun, Moon, LogOut, Settings } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { TseLogo } from "@/components/tse-logo";
+import { TseBrandLogo } from "@/components/tse-brand-logo";
 import { useTheme } from "@/lib/theme";
 import { clearUser } from "@/lib/auth";
 import { DEPARTMENT_CONFIG } from "@/lib/types";
@@ -76,10 +77,7 @@ export function AppShell({
           className="cursor-pointer mb-6 hover:opacity-80 transition-opacity"
           title="The Steam Engine"
         >
-          <div className="font-heading italic text-center leading-[1.05]" style={{ color: "#ef9700" }}>
-            <div className="text-[13px]">Steam</div>
-            <div className="text-[13px]">Engine</div>
-          </div>
+          <TseBrandLogo size={56} textColor="#ffffff" outlineColor="#ef9700" />
         </button>
 
         <nav className="flex-1 flex flex-col gap-1.5 w-full px-2">
