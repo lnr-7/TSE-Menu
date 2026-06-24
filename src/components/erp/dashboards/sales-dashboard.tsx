@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, TrendingUp, FileText, IndianRupee, Users } from "lucide-react";
 import { useEvents } from "@/lib/event-store";
@@ -9,10 +9,12 @@ import type { StaffUser } from "@/lib/types";
 import { AppHeader } from "@/components/erp/app-shell";
 import { EventsGrid } from "@/components/erp/dashboards/events-grid";
 import { Kpi } from "@/components/erp/dashboards/kpi";
+import { HamburgerButton, SideDrawer } from "@/components/erp/side-drawer";
 
 export function SalesDashboard({ user }: { user: StaffUser }) {
   const router = useRouter();
   const { events } = useEvents();
+  const [statsOpen, setStatsOpen] = useState(false);
 
   const stats = useMemo(() => {
     let revenue = 0,
@@ -42,16 +44,23 @@ export function SalesDashboard({ user }: { user: StaffUser }) {
         title="Sales"
         subtitle={user.full_name}
         right={
-          <button
-            onClick={() => router.push("/event/new")}
-            className="inline-flex items-center gap-2 bg-brand text-white hover:bg-brand-dark transition-colors px-3.5 py-2 rounded-lg shadow-md shadow-brand/20 text-sm font-semibold cursor-pointer"
-          >
-            <Plus className="h-4 w-4" /> New Quote
-          </button>
+          <div className="flex items-center gap-2">
+            <HamburgerButton onClick={() => setStatsOpen(true)} label="Open stats" />
+            <button
+              onClick={() => router.push("/event/new")}
+              className="inline-flex items-center gap-2 bg-brand text-white hover:bg-brand-dark transition-colors px-3.5 py-2 rounded-lg shadow-md shadow-brand/20 text-sm font-semibold cursor-pointer"
+            >
+              <Plus className="h-4 w-4" /> New Quote
+            </button>
+          </div>
         }
       />
-      <main className="flex-1 px-7 py-7 space-y-7 overflow-x-hidden">
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <main className="flex-1 px-7 py-7 overflow-x-hidden">
+        <EventsGrid />
+      </main>
+
+      <SideDrawer open={statsOpen} onClose={() => setStatsOpen(false)} title="Pipeline Stats">
+        <div className="flex flex-col gap-3">
           <Kpi label="Revenue" value={inr0(stats.revenue)} icon={IndianRupee} tone="brand" />
           <Kpi
             label={`Margin · ${stats.marginPct.toFixed(0)}%`}
@@ -61,10 +70,8 @@ export function SalesDashboard({ user }: { user: StaffUser }) {
           />
           <Kpi label="Drafts" value={String(stats.pendingQuotes)} icon={FileText} tone="amber" />
           <Kpi label="Confirmed" value={String(stats.confirmed + stats.completed)} icon={Users} />
-        </section>
-
-        <EventsGrid />
-      </main>
+        </div>
+      </SideDrawer>
     </>
   );
 }

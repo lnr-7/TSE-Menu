@@ -1,15 +1,17 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Package, Box, AlertCircle, PackageCheck } from "lucide-react";
 import { useEvents } from "@/lib/event-store";
 import type { StaffUser } from "@/lib/types";
 import { AppHeader } from "@/components/erp/app-shell";
 import { EventsGrid } from "@/components/erp/dashboards/events-grid";
 import { Kpi } from "@/components/erp/dashboards/kpi";
+import { HamburgerButton, SideDrawer } from "@/components/erp/side-drawer";
 
 export function StoresDashboard({ user }: { user: StaffUser }) {
   const { events } = useEvents();
+  const [statsOpen, setStatsOpen] = useState(false);
 
   const stats = useMemo(() => {
     let openRequests = 0,
@@ -31,9 +33,23 @@ export function StoresDashboard({ user }: { user: StaffUser }) {
 
   return (
     <>
-      <AppHeader title="Stores" subtitle={user.full_name} />
-      <main className="flex-1 px-7 py-7 space-y-7 overflow-x-hidden">
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <AppHeader
+        title="Stores"
+        subtitle={user.full_name}
+        right={<HamburgerButton onClick={() => setStatsOpen(true)} label="Open stats" />}
+      />
+      <main className="flex-1 px-7 py-7 overflow-x-hidden">
+        <EventsGrid
+          defaultTab="stores"
+          filter={(e) => e.status !== "Draft"}
+          emptyTitle="Nothing to stock yet"
+          emptyBody="Confirmed events from Sales will arrive here."
+          hideCreateCta
+        />
+      </main>
+
+      <SideDrawer open={statsOpen} onClose={() => setStatsOpen(false)} title="Stores Stats">
+        <div className="flex flex-col gap-3">
           <Kpi label="Open Indents" value={String(stats.openRequests)} icon={Box} tone="brand" />
           <Kpi
             label="Short"
@@ -43,16 +59,8 @@ export function StoresDashboard({ user }: { user: StaffUser }) {
           />
           <Kpi label="Pending" value={String(stats.pendingLines)} icon={Package} tone="amber" />
           <Kpi label="Received" value={String(stats.receivedLines)} icon={PackageCheck} tone="green" />
-        </section>
-
-        <EventsGrid
-          defaultTab="stores"
-          filter={(e) => e.status !== "Draft"}
-          emptyTitle="Nothing to stock yet"
-          emptyBody="Confirmed events from Sales will arrive here."
-          hideCreateCta
-        />
-      </main>
+        </div>
+      </SideDrawer>
     </>
   );
 }

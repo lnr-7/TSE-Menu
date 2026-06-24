@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ChefHat, ClipboardList, Scale } from "lucide-react";
 import { useEvents } from "@/lib/event-store";
 import { RECIPE_MASTER } from "@/data/recipes";
@@ -8,9 +8,11 @@ import type { StaffUser } from "@/lib/types";
 import { AppHeader } from "@/components/erp/app-shell";
 import { EventsGrid } from "@/components/erp/dashboards/events-grid";
 import { Kpi } from "@/components/erp/dashboards/kpi";
+import { HamburgerButton, SideDrawer } from "@/components/erp/side-drawer";
 
 export function ChefDashboard({ user }: { user: StaffUser }) {
   const { events } = useEvents();
+  const [statsOpen, setStatsOpen] = useState(false);
 
   const stats = useMemo(() => {
     const today = new Date().toISOString().slice(0, 10);
@@ -33,9 +35,23 @@ export function ChefDashboard({ user }: { user: StaffUser }) {
 
   return (
     <>
-      <AppHeader title="Kitchen" subtitle={user.full_name} />
-      <main className="flex-1 px-7 py-7 space-y-7 overflow-x-hidden">
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <AppHeader
+        title="Kitchen"
+        subtitle={user.full_name}
+        right={<HamburgerButton onClick={() => setStatsOpen(true)} label="Open stats" />}
+      />
+      <main className="flex-1 px-7 py-7 overflow-x-hidden">
+        <EventsGrid
+          defaultTab="prod"
+          filter={(e) => e.status !== "Draft"}
+          emptyTitle="Nothing on the line"
+          emptyBody="Confirmed events from Sales will show up here."
+          hideCreateCta
+        />
+      </main>
+
+      <SideDrawer open={statsOpen} onClose={() => setStatsOpen(false)} title="Kitchen Stats">
+        <div className="flex flex-col gap-3">
           <Kpi label="Today" value={`${stats.todaysEvents} · ${stats.todaysPax}p`} icon={ChefHat} tone="brand" />
           <Kpi
             label="Pending Indents"
@@ -50,16 +66,8 @@ export function ChefDashboard({ user }: { user: StaffUser }) {
             icon={Scale}
             tone={stats.totalWasteKg > 0 ? "red" : "default"}
           />
-        </section>
-
-        <EventsGrid
-          defaultTab="prod"
-          filter={(e) => e.status !== "Draft"}
-          emptyTitle="Nothing on the line"
-          emptyBody="Confirmed events from Sales will show up here."
-          hideCreateCta
-        />
-      </main>
+        </div>
+      </SideDrawer>
     </>
   );
 }
