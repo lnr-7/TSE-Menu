@@ -31,57 +31,27 @@ export function StoresDashboard({ user }: { user: StaffUser }) {
 
   return (
     <>
-      <AppHeader
-        title={`${user.full_name.split(" ")[0]} — Stores Desk`}
-        subtitle="Indents · Receivables · Stock"
-      />
-      <main className="flex-1 px-7 py-7 space-y-8 overflow-x-hidden">
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+      <AppHeader title="Stores" subtitle={user.full_name} />
+      <main className="flex-1 px-7 py-7 space-y-7 overflow-x-hidden">
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Kpi label="Open Indents" value={String(stats.openRequests)} icon={Box} tone="brand" />
           <Kpi
-            label="Open Indents"
-            value={String(stats.openRequests)}
-            hint="events awaiting stock"
-            icon={Box}
-            tone="brand"
-          />
-          <Kpi
-            label="Short Lines"
+            label="Short"
             value={String(stats.shortLines)}
-            hint="need urgent PO"
             icon={AlertCircle}
             tone={stats.shortLines > 0 ? "red" : "default"}
           />
-          <Kpi
-            label="Pending Lines"
-            value={String(stats.pendingLines)}
-            hint="not yet received"
-            icon={Package}
-            tone="amber"
-          />
-          <Kpi
-            label="Received"
-            value={String(stats.receivedLines)}
-            hint="ready for kitchen"
-            icon={PackageCheck}
-            tone="green"
-          />
+          <Kpi label="Pending" value={String(stats.pendingLines)} icon={Package} tone="amber" />
+          <Kpi label="Received" value={String(stats.receivedLines)} icon={PackageCheck} tone="green" />
         </section>
 
-        <section>
-          <div className="mb-4">
-            <h2 className="font-heading italic text-2xl text-foreground leading-tight">Active Indents</h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              Confirmed events from Sales. Open one to mark ingredients received / short / pending.
-            </p>
-          </div>
-          <EventsGrid
-            defaultTab="stores"
-            filter={(e) => e.status !== "Draft"}
-            emptyTitle="Nothing to stock yet"
-            emptyBody="Sales hasn't confirmed any events yet. Indents arrive here as soon as they ship."
-            hideCreateCta
-          />
-        </section>
+        <EventsGrid
+          defaultTab="stores"
+          filter={(e) => e.status !== "Draft"}
+          emptyTitle="Nothing to stock yet"
+          emptyBody="Confirmed events from Sales will arrive here."
+          hideCreateCta
+        />
       </main>
     </>
   );

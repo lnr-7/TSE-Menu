@@ -39,8 +39,8 @@ export function SalesDashboard({ user }: { user: StaffUser }) {
   return (
     <>
       <AppHeader
-        title={`Welcome, ${user.full_name.split(" ")[0]}`}
-        subtitle="Sales · Quote & Margin Pipeline"
+        title="Sales"
+        subtitle={user.full_name}
         right={
           <button
             onClick={() => router.push("/event/new")}
@@ -50,49 +50,20 @@ export function SalesDashboard({ user }: { user: StaffUser }) {
           </button>
         }
       />
-      <main className="flex-1 px-7 py-7 space-y-8 overflow-x-hidden">
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+      <main className="flex-1 px-7 py-7 space-y-7 overflow-x-hidden">
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Kpi label="Revenue" value={inr0(stats.revenue)} icon={IndianRupee} tone="brand" />
           <Kpi
-            label="Total Revenue"
-            value={inr0(stats.revenue)}
-            hint={`across ${stats.totalPax} pax`}
-            icon={IndianRupee}
-            tone="brand"
-          />
-          <Kpi
-            label="Margin"
+            label={`Margin · ${stats.marginPct.toFixed(0)}%`}
             value={inr0(stats.margin)}
-            hint={`${stats.marginPct.toFixed(1)}% of revenue`}
             icon={TrendingUp}
             tone={stats.margin >= 0 ? "green" : "red"}
           />
-          <Kpi
-            label="Pending Quotes"
-            value={String(stats.pendingQuotes)}
-            hint="awaiting client decision"
-            icon={FileText}
-            tone="amber"
-          />
-          <Kpi
-            label="Won Events"
-            value={String(stats.confirmed + stats.completed)}
-            hint={`${stats.confirmed} confirmed · ${stats.completed} done`}
-            icon={Users}
-            tone="default"
-          />
+          <Kpi label="Drafts" value={String(stats.pendingQuotes)} icon={FileText} tone="amber" />
+          <Kpi label="Confirmed" value={String(stats.confirmed + stats.completed)} icon={Users} />
         </section>
 
-        <section>
-          <div className="mb-4">
-            <h2 className="font-heading italic text-2xl text-foreground leading-tight">
-              Quote Pipeline
-            </h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              Open events you&apos;re quoting. Click to refine menu, cost, or close the sale.
-            </p>
-          </div>
-          <EventsGrid />
-        </section>
+        <EventsGrid />
       </main>
     </>
   );

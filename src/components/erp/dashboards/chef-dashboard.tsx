@@ -33,57 +33,32 @@ export function ChefDashboard({ user }: { user: StaffUser }) {
 
   return (
     <>
-      <AppHeader
-        title={`Hey ${user.full_name.split(" ")[0]}, kitchen at a glance`}
-        subtitle="Production · Yields & Indents"
-      />
-      <main className="flex-1 px-7 py-7 space-y-8 overflow-x-hidden">
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-          <Kpi
-            label="Today's Events"
-            value={String(stats.todaysEvents)}
-            hint={stats.todaysPax > 0 ? `${stats.todaysPax} pax to feed` : "no service today"}
-            icon={ChefHat}
-            tone="brand"
-          />
+      <AppHeader title="Kitchen" subtitle={user.full_name} />
+      <main className="flex-1 px-7 py-7 space-y-7 overflow-x-hidden">
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Kpi label="Today" value={`${stats.todaysEvents} · ${stats.todaysPax}p`} icon={ChefHat} tone="brand" />
           <Kpi
             label="Pending Indents"
             value={String(stats.pendingIndents)}
-            hint="not yet fully stocked"
             icon={ClipboardList}
             tone={stats.pendingIndents > 0 ? "amber" : "default"}
           />
+          <Kpi label="Recipes" value={String(stats.recipes)} icon={ChefHat} />
           <Kpi
-            label="Recipe Master"
-            value={String(stats.recipes)}
-            hint="dishes with full BOM"
-            icon={ChefHat}
-            tone="default"
-          />
-          <Kpi
-            label="Wastage (logged)"
+            label="Wastage"
             value={`${stats.totalWasteKg.toFixed(0)} kg`}
-            hint="across all closed events"
             icon={Scale}
             tone={stats.totalWasteKg > 0 ? "red" : "default"}
           />
         </section>
 
-        <section>
-          <div className="mb-4">
-            <h2 className="font-heading italic text-2xl text-foreground leading-tight">Your Events</h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              Confirmed events from Sales. Click to set CFs, build yield plans, send indent to stores.
-            </p>
-          </div>
-          <EventsGrid
-            defaultTab="prod"
-            filter={(e) => e.status !== "Draft"}
-            emptyTitle="Nothing on the line yet"
-            emptyBody="Sales hasn't sent any confirmed events yet. You'll see them here the moment they ship."
-            hideCreateCta
-          />
-        </section>
+        <EventsGrid
+          defaultTab="prod"
+          filter={(e) => e.status !== "Draft"}
+          emptyTitle="Nothing on the line"
+          emptyBody="Confirmed events from Sales will show up here."
+          hideCreateCta
+        />
       </main>
     </>
   );

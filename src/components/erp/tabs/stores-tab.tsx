@@ -176,16 +176,6 @@ export function StoresTab({ event, computed, onUpdate }: Props) {
 
   return (
     <div className="space-y-6 pb-20">
-      <header>
-        <h2 className="font-heading italic text-3xl text-foreground leading-tight">
-          Stores — Stock Check &amp; Indent
-        </h2>
-        <p className="text-sm text-muted-foreground mt-1 max-w-3xl">
-          Ingredient list from the finalized menu. Mark each line as in stock or short. Raise an indent for short
-          items to generate a printable PO.
-        </p>
-      </header>
-
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Stat label="Total Lines" value={String(stats.total)} hint="from menu BOM" tone="default" />
         <Stat label="In Stock" value={String(stats.inStock)} hint="ready to issue" tone="green" />
@@ -286,30 +276,22 @@ export function StoresTab({ event, computed, onUpdate }: Props) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-card card-lift p-5 flex flex-wrap items-center gap-3 sticky bottom-3 backdrop-blur-md">
-        <div className="flex-1 min-w-[200px]">
-          <div className="text-xs font-bold text-foreground">
-            {stats.short === 0 ? "Everything in stock" : `${stats.short} item(s) short — raise indent`}
-          </div>
-          <div className="text-[11px] text-muted-foreground mt-0.5">
-            {stats.short === 0
-              ? "Kitchen can proceed. No PO needed."
-              : `Procurement value: ${inr0(stats.shortValue)}. PDF will list every short item with qty + rate.`}
-          </div>
-          {event.indentRaised && (
-            <div className="text-[11px] text-emerald-600 mt-1 inline-flex items-center gap-1.5 font-semibold">
-              <CheckCircle2 className="h-3 w-3" />
-              Indent raised on {new Date(event.indentRaised.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
-            </div>
-          )}
-        </div>
+      <section className="rounded-xl border border-border bg-card/95 p-3 flex items-center justify-end gap-3 sticky bottom-3 backdrop-blur-md shadow-lg">
+        {event.indentRaised && (
+          <span className="text-[11px] font-semibold text-emerald-600 inline-flex items-center gap-1.5 mr-auto">
+            <CheckCircle2 className="h-3.5 w-3.5" /> Indent raised
+          </span>
+        )}
+        {stats.short > 0 && (
+          <span className="text-xs text-muted-foreground mr-1">{inr0(stats.shortValue)} to procure</span>
+        )}
         <button
           onClick={raiseIndent}
           disabled={stats.short === 0}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-brand text-white hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold shadow-md shadow-brand/20 transition-colors cursor-pointer"
         >
           {event.indentRaised ? <Send className="h-4 w-4" /> : <Download className="h-4 w-4" />}
-          {event.indentRaised ? "Re-raise Indent" : "Raise Indent (PDF)"}
+          {event.indentRaised ? "Re-raise" : "Raise Indent"}
         </button>
       </section>
     </div>
@@ -319,12 +301,11 @@ export function StoresTab({ event, computed, onUpdate }: Props) {
 function Stat({
   label,
   value,
-  hint,
   tone = "default",
 }: {
   label: string;
   value: string;
-  hint: string;
+  hint?: string;
   tone?: "brand" | "green" | "red" | "amber" | "default";
 }) {
   const toneCls =
@@ -338,10 +319,9 @@ function Stat({
             ? "text-amber-600 dark:text-amber-400"
             : "text-foreground";
   return (
-    <div className="bg-card border border-border rounded-xl card-lift p-4">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{label}</div>
-      <div className={`text-2xl font-bold font-mono mt-1.5 ${toneCls}`}>{value}</div>
-      <div className="text-[11px] text-muted-foreground mt-0.5 truncate">{hint}</div>
+    <div className="bg-card border border-border rounded-xl p-4">
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2">{label}</div>
+      <div className={`text-2xl font-bold font-mono leading-none ${toneCls}`}>{value}</div>
     </div>
   );
 }

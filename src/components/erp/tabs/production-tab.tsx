@@ -86,15 +86,6 @@ export function ProductionTab({ event, computed, onUpdate }: Props) {
 
   return (
     <div className="space-y-6 pb-20">
-      <header>
-        <h2 className="font-heading italic text-3xl text-foreground leading-tight">
-          Production — Yield Log
-        </h2>
-        <p className="text-sm text-muted-foreground mt-1 max-w-3xl">
-          Menu from Sales (read-only). Est Yield is computed from each recipe&apos;s BOM. After cook, enter the actual kg.
-        </p>
-      </header>
-
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Stat label="Dishes" value={`${stats.logged} / ${stats.total}`} hint="logged / total" tone="brand" />
         <Stat label="Est Total" value={`${stats.estTotal.toFixed(1)} kg`} hint="from BOMs" tone="default" />
@@ -142,13 +133,7 @@ export function ProductionTab({ event, computed, onUpdate }: Props) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-card card-lift p-5 flex flex-wrap items-center gap-3 sticky bottom-3 backdrop-blur-md">
-        <div className="flex-1 min-w-[200px]">
-          <div className="text-xs font-bold text-foreground">Save yields</div>
-          <div className="text-[11px] text-muted-foreground mt-0.5">
-            Once you save, variance is tracked against the BOM estimate. You can update any time.
-          </div>
-        </div>
+      <section className="rounded-xl border border-border bg-card/95 p-3 flex items-center justify-end gap-3 sticky bottom-3 backdrop-blur-md shadow-lg">
         <button
           onClick={saveAll}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-brand text-white hover:bg-brand-dark transition-colors text-sm font-semibold shadow-md shadow-brand/20 cursor-pointer"
@@ -243,12 +228,11 @@ function SectionRows({
 function Stat({
   label,
   value,
-  hint,
   tone = "default",
 }: {
   label: string;
   value: string;
-  hint: string;
+  hint?: string;
   tone?: "brand" | "green" | "red" | "amber" | "default";
 }) {
   const toneCls =
@@ -262,10 +246,9 @@ function Stat({
             ? "text-amber-600 dark:text-amber-400"
             : "text-foreground";
   return (
-    <div className="bg-card border border-border rounded-xl card-lift p-4">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{label}</div>
-      <div className={`text-2xl font-bold font-mono mt-1.5 ${toneCls}`}>{value}</div>
-      <div className="text-[11px] text-muted-foreground mt-0.5 truncate">{hint}</div>
+    <div className="bg-card border border-border rounded-xl p-4">
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2">{label}</div>
+      <div className={`text-2xl font-bold font-mono leading-none ${toneCls}`}>{value}</div>
     </div>
   );
 }

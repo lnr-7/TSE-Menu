@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Plus, Calendar, Users, MapPin, ChevronRight, Loader2, CloudOff } from "lucide-react";
+import { Plus, Calendar, Users, MapPin, Loader2, CloudOff } from "lucide-react";
 import { useEvents } from "@/lib/event-store";
 import { computeEvent, inr0 } from "@/lib/compute";
 import type { EventRec } from "@/lib/erp-types";
@@ -73,41 +73,38 @@ export function EventsGrid({
           <button
             key={e.id}
             onClick={() => router.push(`/event/${e.id}${hash}`)}
-            className="text-left bg-card border border-border rounded-xl card-lift p-5 hover:border-brand/40 hover:-translate-y-0.5 transition-all cursor-pointer group"
+            className="text-left bg-card border border-border rounded-xl p-4 hover:border-brand/50 hover:shadow-sm transition-all cursor-pointer relative"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="font-semibold text-foreground leading-tight">{e.name}</div>
-                <div className="text-xs text-muted-foreground mt-1">{e.client}</div>
-              </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-brand/15 text-brand whitespace-nowrap">
+            <span
+              className={`absolute top-3 right-3 h-1.5 w-1.5 rounded-full ${
+                e.status === "Draft"
+                  ? "bg-muted-foreground"
+                  : e.status === "Completed"
+                    ? "bg-emerald-500"
+                    : "bg-brand"
+              }`}
+              title={e.status}
+            />
+            <div className="min-w-0 pr-3">
+              <div className="font-semibold text-foreground leading-tight truncate">{e.name}</div>
+              <div className="text-xs text-muted-foreground mt-0.5 truncate">{e.client}</div>
+            </div>
+            <div className="flex flex-wrap gap-x-3 gap-y-1 mt-3 text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="h-3 w-3" /> {e.date || "—"}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Users className="h-3 w-3" /> {c.totalPax}
+              </span>
+              <span className="inline-flex items-center gap-1 truncate min-w-0">
+                <MapPin className="h-3 w-3 flex-shrink-0" /> {(e.venue ?? "—").slice(0, 22)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-border">
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
                 {e.category}
               </span>
-            </div>
-            <div className="flex flex-wrap gap-3 mt-4 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar className="h-3 w-3" /> {e.date}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Users className="h-3 w-3" /> {c.totalPax} pax
-              </span>
-              <span className="inline-flex items-center gap-1.5 truncate">
-                <MapPin className="h-3 w-3" /> {(e.venue ?? "").slice(0, 28)}
-              </span>
-            </div>
-            <div className="flex items-center justify-between mt-4 pt-3 border-t border-border">
-              <div>
-                <div className="text-[9px] uppercase tracking-[0.15em] text-muted-foreground">
-                  Cost / Plate
-                </div>
-                <div className="font-mono font-bold text-base text-brand">{inr0(costPerPax)}</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-muted text-foreground/70">
-                  {e.status}
-                </span>
-                <ChevronRight className="h-4 w-4 text-brand group-hover:translate-x-0.5 transition-transform" />
-              </div>
+              <span className="font-mono font-bold text-sm text-brand">{inr0(costPerPax)}</span>
             </div>
           </button>
         );

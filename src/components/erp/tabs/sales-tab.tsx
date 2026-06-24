@@ -67,15 +67,6 @@ export function SalesTab({ event, computed, onUpdate }: Props) {
 
   return (
     <div className="space-y-6 pb-24">
-      <header>
-        <h2 className="font-heading italic text-3xl text-foreground leading-tight">
-          Build &amp; Finalize the Event
-        </h2>
-        <p className="text-sm text-muted-foreground mt-1 max-w-3xl">
-          Fill the event details, build the menu (search or PDF), preview the cost, then ship it to Kitchen and Stores.
-        </p>
-      </header>
-
       <EventDetailsCard event={event} onUpdate={onUpdate} />
 
       <MenuBuilder event={event} onUpdate={onUpdate} />
@@ -95,17 +86,12 @@ export function SalesTab({ event, computed, onUpdate }: Props) {
         onUpdate={onUpdate}
       />
 
-      <section className="rounded-2xl border border-border bg-card card-lift p-5 flex flex-wrap items-center gap-3 sticky bottom-3 backdrop-blur-md bg-opacity-95">
-        <div className="flex-1 min-w-[200px]">
-          <div className="text-xs font-bold text-foreground">
-            {sent ? "Event already sent to teams" : "Ready to send?"}
-          </div>
-          <div className="text-[11px] text-muted-foreground mt-0.5">
-            {sent
-              ? "Kitchen and Stores have it on their dashboards. Re-send only if menu changed."
-              : "Save a PDF draft for the client, or confirm and ship to Kitchen + Stores."}
-          </div>
-        </div>
+      <section className="rounded-xl border border-border bg-card/95 p-3 flex flex-wrap items-center justify-end gap-3 sticky bottom-3 backdrop-blur-md shadow-lg">
+        {sent && (
+          <span className="text-[11px] font-semibold text-emerald-600 inline-flex items-center gap-1.5 mr-auto">
+            <CheckCircle2 className="h-3.5 w-3.5" /> Sent to teams
+          </span>
+        )}
         <button
           onClick={downloadDraftPdf}
           disabled={totalDishes === 0}
@@ -157,13 +143,8 @@ function EventDetailsCard({
     }));
 
   return (
-    <section className="bg-card border border-border rounded-xl card-lift p-5">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-bold text-foreground">Event Details</h3>
-        <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
-          Editable until sent
-        </span>
-      </div>
+    <section className="bg-card border border-border rounded-xl p-5">
+      <h3 className="text-sm font-bold text-foreground mb-4">Event Details</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <Field label="Event Name">
           <input
@@ -299,7 +280,7 @@ function MenuBuilder({
       <div className="flex flex-wrap items-center gap-3 px-5 py-3 border-b border-border">
         <h3 className="text-sm font-bold text-foreground">Menu</h3>
         <span className="text-xs text-muted-foreground">
-          {totalDishes === 0 ? "Build the menu — manual search or drop a PDF" : `${totalDishes} dishes`}
+          {totalDishes === 0 ? "Empty" : `${totalDishes} dishes`}
         </span>
         <div className="ml-auto inline-flex p-0.5 rounded-md bg-muted gap-0.5">
           <button
@@ -560,30 +541,27 @@ function CostPreview({
   return (
     <>
       <section
-        className="rounded-2xl p-6 text-white shadow-lg flex items-start justify-between gap-6 flex-wrap"
+        className="rounded-2xl px-6 py-5 text-white shadow-lg flex items-center justify-between gap-6 flex-wrap"
         style={{ background: "linear-gradient(135deg, #fbbf24 0%, #d97706 45%, #7c2d12 110%)" }}
       >
         <div>
-          <div className="text-[10px] uppercase tracking-[0.2em] text-white/80 font-semibold">
-            Cost per Plate
+          <div className="text-[10px] uppercase tracking-[0.2em] text-white/75 font-semibold">
+            Cost / Plate
           </div>
-          <div className="font-mono font-bold text-5xl mt-1 leading-none">{inr0(costPerPlate)}</div>
-          <div className="text-xs text-white/85 mt-2">
-            Total production ÷ {computed.totalPax} pax · raw + labor + logistics + wastage
-          </div>
+          <div className="font-mono font-bold text-4xl mt-0.5 leading-none">{inr0(costPerPlate)}</div>
         </div>
         <div className="text-right">
-          <div className="text-[10px] uppercase tracking-[0.2em] text-white/80 font-semibold">
-            Selling Price / Plate
+          <div className="text-[10px] uppercase tracking-[0.2em] text-white/75 font-semibold">
+            Sell / Plate
           </div>
-          <div className="font-mono font-bold text-5xl mt-1 leading-none">{inr0(sellPerPlate)}</div>
+          <div className="font-mono font-bold text-4xl mt-0.5 leading-none">{inr0(sellPerPlate)}</div>
           <div
-            className={`inline-flex items-center mt-2 px-3 py-1.5 rounded-full text-xs font-bold ${
+            className={`inline-flex items-center mt-2 px-2.5 py-1 rounded-full text-[11px] font-bold ${
               isProfit ? "bg-white/22" : "bg-red-500/55"
             }`}
           >
             {isProfit ? "+" : ""}
-            {inr0(marginPerPlate)} ({marginPct.toFixed(1)}%) margin
+            {inr0(marginPerPlate)} · {marginPct.toFixed(1)}%
           </div>
         </div>
       </section>
@@ -785,17 +763,14 @@ function PDFImportPanel({
             />
             {processing ? (
               <>
-                <Loader2 className="h-6 w-6 mx-auto animate-spin text-brand mb-2" />
-                <div className="font-bold text-brand">Reading PDF…</div>
-                <div className="text-xs text-muted-foreground mt-1">Matching dishes from 201-recipe master</div>
+                <Loader2 className="h-5 w-5 mx-auto animate-spin text-brand mb-2" />
+                <div className="text-sm font-semibold text-brand">Reading PDF…</div>
               </>
             ) : (
               <>
-                <FileText className="h-6 w-6 mx-auto text-brand mb-2" />
-                <div className="font-bold text-brand">Drop menu PDF here — get full cost in &lt;2 min</div>
-                <div className="text-xs text-muted-foreground mt-1">
-                  Drag &amp; drop or click to browse · auto-matches dishes
-                </div>
+                <FileText className="h-5 w-5 mx-auto text-brand mb-2" />
+                <div className="text-sm font-semibold text-foreground">Drop menu PDF here</div>
+                <div className="text-xs text-muted-foreground mt-1">or click to browse</div>
               </>
             )}
           </label>
