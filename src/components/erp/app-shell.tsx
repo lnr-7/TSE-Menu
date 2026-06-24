@@ -83,34 +83,24 @@ export function AppShell({
           borderRight: open ? "1px solid var(--header-border)" : "none",
         }}
       >
-        {/* Logo */}
-        <button
-          onClick={() => router.push("/dashboard")}
-          className="cursor-pointer mb-4 hover:opacity-80 transition-opacity flex items-center justify-center shrink-0 py-2"
-          title="The Steam Engine"
-        >
-          {open ? (
+        {/* Logo — only when expanded */}
+        {open && (
+          <button
+            onClick={() => router.push("/dashboard")}
+            className="cursor-pointer mb-4 hover:opacity-80 transition-opacity flex items-center justify-center shrink-0 py-3"
+            title="The Steam Engine"
+          >
             <Image
               src="/tse-logo.png"
               alt="The Steam Engine"
-              width={120}
-              height={96}
+              width={110}
+              height={88}
               className="object-contain drop-shadow-md"
-              style={{ filter: isDark ? "brightness(0) invert(1)" : "none" }}
+              style={{ filter: "brightness(0) invert(1)" }}
               priority
             />
-          ) : (
-            <Image
-              src="/tse-icon.png"
-              alt="TSE"
-              width={28}
-              height={24}
-              className="object-contain"
-              style={{ filter: isDark ? "brightness(0) invert(1)" : "none" }}
-              priority
-            />
-          )}
-        </button>
+          </button>
+        )}
 
         {/* Nav */}
         <nav className="flex-1 flex flex-col gap-1 px-1.5">
