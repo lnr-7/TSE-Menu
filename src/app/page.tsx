@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TseLogo } from "@/components/tse-logo";
+import Balatro from "@/components/ui/effects/balatro";
 import { supabase } from "@/lib/supabase";
 import { useTheme } from "@/lib/theme";
 import { loginSchema, type LoginFormData, type LoginResponse } from "@/lib/types";
@@ -60,31 +61,44 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background relative overflow-hidden">
-      {/* decorative blur */}
-      <div className="absolute -top-32 -right-32 w-96 h-96 bg-brand/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-brand-light/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-[#14100C]">
+      {/* WebGL shader background */}
+      <div className="absolute inset-0 z-0">
+        <Balatro
+          color1="#ef9700"
+          color2="#f1b53d"
+          color3="#1a1208"
+          pixelFilter={650}
+          spinSpeed={4.5}
+          contrast={3.2}
+          lighting={0.45}
+          isRotate={false}
+          mouseInteraction
+        />
+      </div>
+      {/* dim overlay so form contrasts */}
+      <div className="absolute inset-0 z-[1] bg-black/35 pointer-events-none" />
 
       <button
         onClick={toggle}
-        className="absolute top-5 right-5 p-2.5 rounded-lg border border-border bg-card hover:bg-muted transition-colors cursor-pointer z-10"
+        className="absolute top-5 right-5 p-2.5 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 backdrop-blur-md transition-colors cursor-pointer z-20"
         aria-label="Toggle theme"
       >
         {theme === "dark" ? (
-          <Sun className="h-4 w-4 text-muted-foreground" />
+          <Sun className="h-4 w-4 text-white" />
         ) : (
-          <Moon className="h-4 w-4 text-muted-foreground" />
+          <Moon className="h-4 w-4 text-white" />
         )}
       </button>
 
       <div className="w-full max-w-[420px] px-5 relative z-10">
         {/* Clean logo, no background */}
-        <div className="flex justify-center mb-10">
-          <TseLogo size={200} />
+        <div className="flex justify-center mb-8 drop-shadow-2xl">
+          <TseLogo size={180} />
         </div>
 
-        {/* Form Card */}
-        <div className="bg-card border border-border rounded-2xl p-8 card-lift">
+        {/* Frosted-glass form card */}
+        <div className="bg-card/85 dark:bg-card/75 border border-white/15 rounded-2xl p-8 backdrop-blur-xl shadow-2xl">
           <h2 className="font-heading text-2xl text-foreground text-center mb-1 italic">
             Staff Portal
           </h2>
@@ -153,7 +167,7 @@ export default function LoginPage() {
           </form>
         </div>
 
-        <p className="text-center mt-8 text-xs text-muted-foreground">
+        <p className="text-center mt-8 text-xs text-white/70 drop-shadow">
           &copy; 2026 The Steam Engine Catering
         </p>
       </div>

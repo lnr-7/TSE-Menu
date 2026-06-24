@@ -5,6 +5,7 @@ import { Plus, Calendar, Users, MapPin, Loader2, CloudOff } from "lucide-react";
 import { useEvents } from "@/lib/event-store";
 import { computeEvent, inr0 } from "@/lib/compute";
 import type { EventRec } from "@/lib/erp-types";
+import SpotlightCard from "@/components/ui/effects/spotlight-card";
 
 export function EventsGrid({
   defaultTab,
@@ -70,13 +71,14 @@ export function EventsGrid({
         const costPerPax = c.totalPax > 0 ? c.ledger.production / c.totalPax : 0;
         const hash = defaultTab ? `#${defaultTab}` : "";
         return (
-          <button
+          <SpotlightCard
             key={e.id}
             onClick={() => router.push(`/event/${e.id}${hash}`)}
-            className="text-left bg-card border border-border rounded-xl p-4 hover:border-brand/50 hover:shadow-sm transition-all cursor-pointer relative"
+            spotlightColor="rgba(239, 151, 0, 0.20)"
+            className="text-left bg-card border border-border rounded-xl p-4 hover:border-brand/50 hover:shadow-sm transition-all cursor-pointer"
           >
             <span
-              className={`absolute top-3 right-3 h-1.5 w-1.5 rounded-full ${
+              className={`absolute top-3 right-3 h-1.5 w-1.5 rounded-full z-[2] ${
                 e.status === "Draft"
                   ? "bg-muted-foreground"
                   : e.status === "Completed"
@@ -106,7 +108,7 @@ export function EventsGrid({
               </span>
               <span className="font-mono font-bold text-sm text-brand">{inr0(costPerPax)}</span>
             </div>
-          </button>
+          </SpotlightCard>
         );
       })}
     </div>
