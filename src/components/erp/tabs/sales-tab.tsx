@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileText, Check, Printer, X, Loader2 } from "lucide-react";
+import { FileText, Send, Download, X, Loader2, CheckCircle2 } from "lucide-react";
 import type { ComputedEvent, EventRec } from "@/lib/erp-types";
-import { defaultCF, inr0, matchDishLine, RECIPE_MAP, secColor, type DishMatch } from "@/lib/compute";
+import { defaultCF, inr0, matchDishLine, RECIPE_MAP, secColor, num, type DishMatch } from "@/lib/compute";
+import { exportQuotePdf } from "@/lib/pdf-export";
 
 interface Props {
   event: EventRec;
@@ -23,8 +24,25 @@ export function SalesTab({ event, computed, onUpdate }: Props) {
     onUpdate((e) => ({ ...e, ledger: { ...e.ledger, sellingPricePerPax: Math.max(0, v) } }));
   }
 
-  function saveQuote() {
-    alert(`Quote saved. Per-plate ${inr0(costPerPlate)} · margin ${marginPct.toFixed(1)}%`);
+  function downloadDraftPdf() {
+    if (computed.sessions.every((s) => s.dishes.length === 0)) {
+      alert("Add at least one dish to the menu before exporting the quote.");
+      return;
+    }
+    exportQuotePdf(event, computed);
+  }
+
+  function sendToTeams() {
+    if (computed.sessions.every((s) => s.dishes.length === 0)) {
+      alert("Menu is empty. Add dishes before sending to teams.");
+      return;
+    }
+    if (sellPerPlate === 0) {
+      if (!confirm("Selling price is ₹0. Send anyway? (Margin will be negative.)")) return;
+    }
+    if (!confirm("Confirm event and ship to Kitchen + Stores? They will see it in their dashboards.")) return;
+    onUpdate((e) => ({ ...e, status: "Confirmed" }));
+    alert("✓ Sent. Kitchen and Stores can now see this event in their dashboards.");
   }
 
   return (
@@ -176,23 +194,46 @@ export function SalesTab({ event, computed, onUpdate }: Props) {
         )}
       </section>
 
-      <div className="flex items-center justify-end gap-3">
+      <section className="rounded-2xl border border-border bg-card card-lift p-5 flex flex-wrap items-center gap-3 sticky bottom-3">
+        <div className="flex-1 min-w-[200px]">
+          <div className="text-xs font-bold text-foreground">
+            {event.status === "Confirmed" ? "Event already sent to teams" : "Ready to send?"}
+          </div>
+          <div className="text-[11px] text-muted-foreground mt-0.5">
+            {event.status === "Confirmed"
+              ? "Kitchen and Stores have it on their dashboards. Re-send only if menu changed."
+              : "Save a PDF draft for the client, or confirm and ship to Kitchen + Stores."}
+          </div>
+        </div>
         <button
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-border bg-card hover:bg-muted text-sm font-medium transition-colors cursor-pointer"
+          onClick={downloadDraftPdf}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-border bg-card hover:bg-muted text-sm font-semibold text-foreground transition-colors cursor-pointer"
         >
-          <Printer className="h-4 w-4" /> Print Proposal
+          <Download className="h-4 w-4" /> Save Draft (PDF)
         </button>
         <button
-          onClick={saveQuote}
-          className="inline-flex items-center gap-2 px-5 py-2 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-semibold shadow-md shadow-emerald-600/20 transition-colors cursor-pointer"
+          onClick={sendToTeams}
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-md text-white text-sm font-semibold shadow-md transition-colors cursor-pointer ${
+            event.status === "Confirmed"
+              ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20"
+              : "bg-brand hover:bg-brand-dark shadow-brand/20"
+          }`}
         >
-          <Check className="h-4 w-4" /> Save Quote
+          {event.status === "Confirmed" ? (
+            <>
+              <CheckCircle2 className="h-4 w-4" /> Re-send to Teams
+            </>
+          ) : (
+            <>
+              <Send className="h-4 w-4" /> Send to Teams
+            </>
+          )}
         </button>
-      </div>
+      </section>
 
-      {/* hint: secColor imported to avoid unused warning, kept for future row color */}
-      <span className="hidden" style={{ color: secColor("") }} />
+      <span className="hidden" style={{ color: secColor("") }}>
+        {num(0)}
+      </span>
     </div>
   );
 }

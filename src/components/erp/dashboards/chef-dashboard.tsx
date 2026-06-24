@@ -73,10 +73,16 @@ export function ChefDashboard({ user }: { user: StaffUser }) {
           <div className="mb-4">
             <h2 className="font-heading italic text-2xl text-foreground leading-tight">Your Events</h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Click to set consumption factors, build yield plans, send indent to stores.
+              Confirmed events from Sales. Click to set CFs, build yield plans, send indent to stores.
             </p>
           </div>
-          <EventsGrid defaultTab="prod" />
+          <EventsGrid
+            defaultTab="prod"
+            filter={(e) => e.status !== "Draft"}
+            emptyTitle="Nothing on the line yet"
+            emptyBody="Sales hasn't sent any confirmed events yet. You'll see them here the moment they ship."
+            hideCreateCta
+          />
         </section>
       </main>
     </>

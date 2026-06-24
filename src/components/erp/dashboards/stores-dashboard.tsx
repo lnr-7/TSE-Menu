@@ -71,10 +71,16 @@ export function StoresDashboard({ user }: { user: StaffUser }) {
           <div className="mb-4">
             <h2 className="font-heading italic text-2xl text-foreground leading-tight">Active Indents</h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Open an event to mark ingredients received / short / pending.
+              Confirmed events from Sales. Open one to mark ingredients received / short / pending.
             </p>
           </div>
-          <EventsGrid defaultTab="stores" />
+          <EventsGrid
+            defaultTab="stores"
+            filter={(e) => e.status !== "Draft"}
+            emptyTitle="Nothing to stock yet"
+            emptyBody="Sales hasn't confirmed any events yet. Indents arrive here as soon as they ship."
+            hideCreateCta
+          />
         </section>
       </main>
     </>

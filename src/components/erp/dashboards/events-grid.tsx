@@ -4,10 +4,24 @@ import { useRouter } from "next/navigation";
 import { Plus, Calendar, Users, MapPin, ChevronRight } from "lucide-react";
 import { useEvents } from "@/lib/event-store";
 import { computeEvent, inr0 } from "@/lib/compute";
+import type { EventRec } from "@/lib/erp-types";
 
-export function EventsGrid({ defaultTab }: { defaultTab?: string }) {
+export function EventsGrid({
+  defaultTab,
+  filter,
+  emptyTitle,
+  emptyBody,
+  hideCreateCta,
+}: {
+  defaultTab?: string;
+  filter?: (e: EventRec) => boolean;
+  emptyTitle?: string;
+  emptyBody?: string;
+  hideCreateCta?: boolean;
+}) {
   const router = useRouter();
-  const { events } = useEvents();
+  const { events: allEvents } = useEvents();
+  const events = filter ? allEvents.filter(filter) : allEvents;
 
   if (events.length === 0) {
     return (
@@ -15,16 +29,20 @@ export function EventsGrid({ defaultTab }: { defaultTab?: string }) {
         <div className="mx-auto w-12 h-12 rounded-full bg-brand/10 grid place-items-center mb-4">
           <Calendar className="h-5 w-5 text-brand" />
         </div>
-        <h3 className="font-heading italic text-xl text-foreground">No events yet</h3>
+        <h3 className="font-heading italic text-xl text-foreground">
+          {emptyTitle ?? "No events yet"}
+        </h3>
         <p className="text-sm text-muted-foreground mt-1.5 max-w-sm mx-auto">
-          When Sales creates an event and finalizes the menu, it shows up here for everyone.
+          {emptyBody ?? "When Sales creates an event and finalizes the menu, it shows up here for everyone."}
         </p>
-        <button
-          onClick={() => router.push("/event/new")}
-          className="mt-5 inline-flex items-center gap-2 bg-brand text-white hover:bg-brand-dark transition-colors px-4 py-2 rounded-lg shadow-md shadow-brand/20 text-sm font-semibold cursor-pointer"
-        >
-          <Plus className="h-4 w-4" /> Create First Event
-        </button>
+        {!hideCreateCta && (
+          <button
+            onClick={() => router.push("/event/new")}
+            className="mt-5 inline-flex items-center gap-2 bg-brand text-white hover:bg-brand-dark transition-colors px-4 py-2 rounded-lg shadow-md shadow-brand/20 text-sm font-semibold cursor-pointer"
+          >
+            <Plus className="h-4 w-4" /> Create First Event
+          </button>
+        )}
       </div>
     );
   }
