@@ -8,6 +8,7 @@ import { useEvents } from "@/lib/event-store";
 import { computeEvent } from "@/lib/compute";
 import { EventTabs } from "@/components/erp/event-tabs";
 import { AppShell } from "@/components/erp/app-shell";
+import { WeatherChip } from "@/components/erp/weather-chip";
 import type { StaffUser, Department } from "@/lib/types";
 
 const DEFAULT_TAB_BY_DEPT: Record<Department, string> = {
@@ -85,6 +86,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
               <span className="font-semibold uppercase tracking-wider">{event.category}</span>
             </div>
           </div>
+          <WeatherChip date={event.date} venue={event.venue} />
           <span className="px-2.5 py-1 rounded-full bg-brand/15 text-brand text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
             ● {event.status}
           </span>
