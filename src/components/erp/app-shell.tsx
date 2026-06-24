@@ -50,7 +50,7 @@ const NAV: NavItem[] = [
   },
 ];
 
-const COLLAPSED_W = 2;
+const COLLAPSED_W = 44;
 const EXPANDED_W = 200;
 
 export function AppShell({
@@ -82,25 +82,17 @@ export function AppShell({
         }}
       >
         {/* Collapsed: thin accent strip with 3 dots */}
-        {!open && (
-          <div className="absolute inset-0 bg-brand/30 cursor-pointer" />
-        )}
-        {/* Logo — only when expanded */}
-        {open && (
-          <button
-            onClick={() => router.push("/dashboard")}
-            className="cursor-pointer mb-5 hover:opacity-80 transition-opacity flex items-center justify-center shrink-0 py-4"
-            title="The Steam Engine"
-            style={{ height: 50 }}
-          >
-            <TseBrandLogo size={52} textColor="#ffffff" outlineColor="#ef9700" />
-          </button>
-        )}
+        {/* Logo */}
+        <button
+          onClick={() => router.push("/dashboard")}
+          className="cursor-pointer mb-4 hover:opacity-80 transition-opacity flex items-center justify-center shrink-0"
+          title="The Steam Engine"
+        >
+          <TseBrandLogo size={open ? 52 : 30} textColor="#ffffff" outlineColor="#ef9700" />
+        </button>
 
-        {open && (
-        <>
         {/* Nav */}
-        <nav className="flex-1 flex flex-col gap-1 px-2">
+        <nav className="flex-1 flex flex-col gap-1 px-1.5">
           {NAV.map((item) => {
             const Icon = item.icon;
             const on = item.match(pathname);
@@ -113,24 +105,34 @@ export function AppShell({
                     ? "bg-brand text-white shadow-md shadow-brand/30"
                     : "hover:bg-white/8 text-white/65 hover:text-white"
                 }`}
-                style={{ height: 40, paddingLeft: 12 }}
+                style={{
+                  height: 36,
+                  paddingLeft: open ? 12 : 0,
+                  justifyContent: open ? "flex-start" : "center",
+                }}
+                title={open ? undefined : item.label}
               >
-                <Icon className="h-[18px] w-[18px] shrink-0" />
-                <span className="text-sm font-medium whitespace-nowrap">{item.label}</span>
+                <Icon className="h-[16px] w-[16px] shrink-0" />
+                {open && <span className="text-sm font-medium whitespace-nowrap">{item.label}</span>}
               </button>
             );
           })}
         </nav>
 
         {/* Bottom */}
-        <div className="flex flex-col gap-1.5 px-2 mt-auto">
+        <div className="flex flex-col gap-1 px-1.5 mt-auto">
           <button
             onClick={toggle}
             className="flex items-center gap-3 rounded-lg hover:bg-white/10 text-white/65 hover:text-white transition-colors cursor-pointer overflow-hidden"
-            style={{ height: 38, paddingLeft: 12 }}
+            style={{
+              height: 34,
+              paddingLeft: open ? 12 : 0,
+              justifyContent: open ? "flex-start" : "center",
+            }}
+            title={open ? undefined : "Toggle theme"}
           >
-            {theme === "dark" ? <Sun className="h-[18px] w-[18px] shrink-0" /> : <Moon className="h-[18px] w-[18px] shrink-0" />}
-            <span className="text-xs font-medium whitespace-nowrap">{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+            {theme === "dark" ? <Sun className="h-[16px] w-[16px] shrink-0" /> : <Moon className="h-[16px] w-[16px] shrink-0" />}
+            {open && <span className="text-xs font-medium whitespace-nowrap">{theme === "dark" ? "Light mode" : "Dark mode"}</span>}
           </button>
           <button
             onClick={() => {
@@ -138,28 +140,39 @@ export function AppShell({
               router.replace("/");
             }}
             className="flex items-center gap-3 rounded-lg hover:bg-destructive/30 text-white/65 hover:text-white transition-colors cursor-pointer overflow-hidden"
-            style={{ height: 38, paddingLeft: 12 }}
+            style={{
+              height: 34,
+              paddingLeft: open ? 12 : 0,
+              justifyContent: open ? "flex-start" : "center",
+            }}
+            title={open ? undefined : "Sign out"}
           >
-            <LogOut className="h-[18px] w-[18px] shrink-0" />
-            <span className="text-xs font-medium whitespace-nowrap">Sign out</span>
+            <LogOut className="h-[16px] w-[16px] shrink-0" />
+            {open && <span className="text-xs font-medium whitespace-nowrap">Sign out</span>}
           </button>
 
-          <div className="flex items-center gap-3 mt-1 overflow-hidden" style={{ paddingLeft: 4 }}>
+          <div
+            className="flex items-center gap-3 mt-1 overflow-hidden"
+            style={{
+              paddingLeft: open ? 4 : 0,
+              justifyContent: open ? "flex-start" : "center",
+            }}
+          >
             <div
-              className="w-9 h-9 rounded-full grid place-items-center font-bold text-[11px] uppercase shadow-md shrink-0"
+              className="w-7 h-7 rounded-full grid place-items-center font-bold text-[9px] uppercase shadow-md shrink-0"
               style={{ backgroundColor: deptCfg.accent, color: "#1a1208" }}
               title={`${user.full_name} · ${deptCfg.label}`}
             >
               {user.full_name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
             </div>
-            <div className="min-w-0">
-              <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
-              <div className="text-[10px] text-white/50 truncate">{deptCfg.label}</div>
-            </div>
+            {open && (
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
+                <div className="text-[10px] text-white/50 truncate">{deptCfg.label}</div>
+              </div>
+            )}
           </div>
         </div>
-        </>
-        )}
       </aside>
 
       {/* Main */}
