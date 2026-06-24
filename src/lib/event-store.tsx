@@ -27,22 +27,24 @@ function loadInitial(): EventRec[] {
 }
 
 export function EventStoreProvider({ children }: { children: ReactNode }) {
-  const [events, setEvents] = useState<EventRec[]>(DEMO_EVENTS);
-  const [ready, setReady] = useState(false);
+  const [events, setEvents] = useState<EventRec[]>(() => {
+    if (typeof window === "undefined") return DEMO_EVENTS;
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) return JSON.parse(raw) as EventRec[];
+    } catch {
+      /* ignore */
+    }
+    return DEMO_EVENTS;
+  });
 
   useEffect(() => {
-    setEvents(loadInitial());
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!ready) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(events));
     } catch {
       /* quota */
     }
-  }, [events, ready]);
+  }, [events]);
 
   const store: EventStore = {
     events,
