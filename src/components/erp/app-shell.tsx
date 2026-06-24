@@ -50,7 +50,7 @@ const NAV: NavItem[] = [
   },
 ];
 
-const COLLAPSED_W = 6;
+const COLLAPSED_W = 2;
 const EXPANDED_W = 200;
 
 export function AppShell({
@@ -83,15 +83,7 @@ export function AppShell({
       >
         {/* Collapsed: thin accent strip with 3 dots */}
         {!open && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 cursor-pointer">
-            <div className="w-[3px] h-8 rounded-full bg-brand/40" />
-            <div className="flex flex-col gap-[6px] items-center">
-              <span className="block w-[3px] h-[3px] rounded-full bg-brand/50" />
-              <span className="block w-[3px] h-[3px] rounded-full bg-brand/50" />
-              <span className="block w-[3px] h-[3px] rounded-full bg-brand/50" />
-            </div>
-            <div className="w-[3px] h-8 rounded-full bg-brand/40" />
-          </div>
+          <div className="absolute inset-0 bg-brand/30 cursor-pointer" />
         )}
         {/* Logo — only when expanded */}
         {open && (
