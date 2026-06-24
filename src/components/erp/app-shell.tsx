@@ -50,7 +50,7 @@ const NAV: NavItem[] = [
   },
 ];
 
-const COLLAPSED_W = 56;
+const COLLAPSED_W = 6;
 const EXPANDED_W = 200;
 
 export function AppShell({
@@ -67,34 +67,46 @@ export function AppShell({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background">
       {/* Sidebar */}
       <aside
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
-        className="fixed inset-y-0 left-0 z-40 flex flex-col py-4 border-r overflow-hidden"
+        className="fixed inset-y-0 left-0 z-40 flex flex-col overflow-hidden"
         style={{
           width: open ? EXPANDED_W : COLLAPSED_W,
           transition: "width 250ms cubic-bezier(0.4,0,0.2,1)",
-          backgroundColor: "var(--header)",
+          backgroundColor: open ? "var(--header)" : "transparent",
           color: "var(--header-foreground)",
-          borderColor: "var(--header-border)",
+          borderRight: open ? "1px solid var(--header-border)" : "none",
         }}
       >
-        {/* Logo */}
-        <button
-          onClick={() => router.push("/dashboard")}
-          className="cursor-pointer mb-5 hover:opacity-80 transition-opacity flex items-center justify-center shrink-0"
-          title="The Steam Engine"
-          style={{ height: 50 }}
-        >
-          {open ? (
+        {/* Collapsed: thin accent strip with 3 dots */}
+        {!open && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 cursor-pointer">
+            <div className="w-[3px] h-8 rounded-full bg-brand/40" />
+            <div className="flex flex-col gap-[6px] items-center">
+              <span className="block w-[3px] h-[3px] rounded-full bg-brand/50" />
+              <span className="block w-[3px] h-[3px] rounded-full bg-brand/50" />
+              <span className="block w-[3px] h-[3px] rounded-full bg-brand/50" />
+            </div>
+            <div className="w-[3px] h-8 rounded-full bg-brand/40" />
+          </div>
+        )}
+        {/* Logo — only when expanded */}
+        {open && (
+          <button
+            onClick={() => router.push("/dashboard")}
+            className="cursor-pointer mb-5 hover:opacity-80 transition-opacity flex items-center justify-center shrink-0 py-4"
+            title="The Steam Engine"
+            style={{ height: 50 }}
+          >
             <TseBrandLogo size={52} textColor="#ffffff" outlineColor="#ef9700" />
-          ) : (
-            <TseBrandLogo size={38} textColor="#ffffff" outlineColor="#ef9700" />
-          )}
-        </button>
+          </button>
+        )}
 
+        {open && (
+        <>
         {/* Nav */}
         <nav className="flex-1 flex flex-col gap-1 px-2">
           {NAV.map((item) => {
@@ -109,17 +121,10 @@ export function AppShell({
                     ? "bg-brand text-white shadow-md shadow-brand/30"
                     : "hover:bg-white/8 text-white/65 hover:text-white"
                 }`}
-                style={{
-                  height: 40,
-                  paddingLeft: open ? 12 : 0,
-                  justifyContent: open ? "flex-start" : "center",
-                }}
-                title={open ? undefined : item.label}
+                style={{ height: 40, paddingLeft: 12 }}
               >
                 <Icon className="h-[18px] w-[18px] shrink-0" />
-                {open && (
-                  <span className="text-sm font-medium whitespace-nowrap">{item.label}</span>
-                )}
+                <span className="text-sm font-medium whitespace-nowrap">{item.label}</span>
               </button>
             );
           })}
@@ -130,15 +135,10 @@ export function AppShell({
           <button
             onClick={toggle}
             className="flex items-center gap-3 rounded-lg hover:bg-white/10 text-white/65 hover:text-white transition-colors cursor-pointer overflow-hidden"
-            style={{
-              height: 38,
-              paddingLeft: open ? 12 : 0,
-              justifyContent: open ? "flex-start" : "center",
-            }}
-            title={open ? undefined : "Toggle theme"}
+            style={{ height: 38, paddingLeft: 12 }}
           >
             {theme === "dark" ? <Sun className="h-[18px] w-[18px] shrink-0" /> : <Moon className="h-[18px] w-[18px] shrink-0" />}
-            {open && <span className="text-xs font-medium whitespace-nowrap">{theme === "dark" ? "Light mode" : "Dark mode"}</span>}
+            <span className="text-xs font-medium whitespace-nowrap">{theme === "dark" ? "Light mode" : "Dark mode"}</span>
           </button>
           <button
             onClick={() => {
@@ -146,25 +146,13 @@ export function AppShell({
               router.replace("/");
             }}
             className="flex items-center gap-3 rounded-lg hover:bg-destructive/30 text-white/65 hover:text-white transition-colors cursor-pointer overflow-hidden"
-            style={{
-              height: 38,
-              paddingLeft: open ? 12 : 0,
-              justifyContent: open ? "flex-start" : "center",
-            }}
-            title={open ? undefined : "Sign out"}
+            style={{ height: 38, paddingLeft: 12 }}
           >
             <LogOut className="h-[18px] w-[18px] shrink-0" />
-            {open && <span className="text-xs font-medium whitespace-nowrap">Sign out</span>}
+            <span className="text-xs font-medium whitespace-nowrap">Sign out</span>
           </button>
 
-          {/* User avatar */}
-          <div
-            className="flex items-center gap-3 mt-1 overflow-hidden"
-            style={{
-              paddingLeft: open ? 4 : 0,
-              justifyContent: open ? "flex-start" : "center",
-            }}
-          >
+          <div className="flex items-center gap-3 mt-1 overflow-hidden" style={{ paddingLeft: 4 }}>
             <div
               className="w-9 h-9 rounded-full grid place-items-center font-bold text-[11px] uppercase shadow-md shrink-0"
               style={{ backgroundColor: deptCfg.accent, color: "#1a1208" }}
@@ -172,21 +160,18 @@ export function AppShell({
             >
               {user.full_name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
             </div>
-            {open && (
-              <div className="min-w-0">
-                <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
-                <div className="text-[10px] text-white/50 truncate">{deptCfg.label}</div>
-              </div>
-            )}
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
+              <div className="text-[10px] text-white/50 truncate">{deptCfg.label}</div>
+            </div>
           </div>
         </div>
+        </>
+        )}
       </aside>
 
-      {/* Main — margin matches collapsed width, content never shifts */}
-      <div
-        className="flex-1 min-w-0 flex flex-col"
-        style={{ marginLeft: COLLAPSED_W }}
-      >
+      {/* Main */}
+      <div className="min-w-0 flex flex-col" style={{ marginLeft: COLLAPSED_W }}>
         {children}
       </div>
     </div>
