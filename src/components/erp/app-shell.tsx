@@ -76,7 +76,7 @@ export function AppShell({
           className="cursor-pointer mb-6 hover:opacity-80 transition-opacity"
           title="The Steam Engine"
         >
-          <div className="w-11 h-11 rounded-lg bg-white/95 grid place-items-center shadow-md shadow-black/30 ring-1 ring-white/20 overflow-hidden">
+          <div className="w-11 h-11 rounded-lg grid place-items-center shadow-md shadow-black/30 ring-1 ring-white/20 overflow-hidden" style={{ backgroundColor: "#ef9700" }}>
             <TseLogo size={36} showText={false} />
           </div>
         </button>
