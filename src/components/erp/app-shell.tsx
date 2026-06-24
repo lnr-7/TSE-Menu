@@ -4,8 +4,7 @@ import { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { LayoutDashboard, CalendarRange, BookOpen, Sun, Moon, LogOut, Settings } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { TseLogo } from "@/components/tse-logo";
-import { TseBrandLogo } from "@/components/tse-brand-logo";
+import Image from "next/image";
 import { useTheme } from "@/lib/theme";
 import { clearUser } from "@/lib/auth";
 import { DEPARTMENT_CONFIG } from "@/lib/types";
@@ -87,14 +86,30 @@ export function AppShell({
         {/* Logo */}
         <button
           onClick={() => router.push("/dashboard")}
-          className="cursor-pointer mb-4 hover:opacity-80 transition-opacity flex items-center justify-center shrink-0"
+          className="cursor-pointer mb-4 hover:opacity-80 transition-opacity flex items-center justify-center shrink-0 py-2"
           title="The Steam Engine"
         >
-          <TseBrandLogo
-            size={open ? 52 : 30}
-            textColor={open ? "#ffffff" : isDark ? "#ffffff" : "#1a1208"}
-            outlineColor="#ef9700"
-          />
+          {open ? (
+            <Image
+              src="/tse-logo.png"
+              alt="The Steam Engine"
+              width={120}
+              height={96}
+              className="object-contain drop-shadow-md"
+              style={{ filter: isDark ? "brightness(0) invert(1)" : "none" }}
+              priority
+            />
+          ) : (
+            <Image
+              src="/tse-icon.png"
+              alt="TSE"
+              width={28}
+              height={24}
+              className="object-contain"
+              style={{ filter: isDark ? "brightness(0) invert(1)" : "none" }}
+              priority
+            />
+          )}
         </button>
 
         {/* Nav */}
@@ -228,7 +243,7 @@ export function AppHeader({
 export function AppLogoWordmark() {
   return (
     <div className="inline-flex items-center gap-2.5">
-      <TseLogo size={28} showText={false} />
+      <Image src="/tse-icon.png" alt="TSE" width={28} height={24} className="object-contain" />
       <div>
         <div className="font-heading italic text-base text-foreground leading-tight">The Steam Engine</div>
         <div className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">
