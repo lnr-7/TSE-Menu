@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import { ChefHat, ClipboardList, Scale } from "lucide-react";
 import { useEvents } from "@/lib/event-store";
 import { RECIPE_MASTER } from "@/data/recipes";
@@ -25,9 +26,10 @@ export function ChefDashboard({ user }: { user: StaffUser }) {
         todaysEvents++;
         todaysPax += e.sessions.reduce((a, s) => a + (s.pax || 0), 0);
       }
-      const stk = e.stockStatus ?? {};
-      const indentDone = Object.values(stk).every((v) => v === "received");
-      if (!indentDone && Object.keys(stk).length > 0) pendingIndents++;
+      if (e.indentRaised && !e.stockChecks) pendingIndents++;
+      const checks = e.stockChecks ?? {};
+      const hasShort = Object.values(checks).some((v) => !v.inStock);
+      if (hasShort && !e.indentRaised) pendingIndents++;
       for (const w of e.wastageLog?.entries ?? []) totalWasteKg += w.wasteKg;
     }
     return { todaysEvents, todaysPax, pendingIndents, totalWasteKg, recipes: RECIPE_MASTER.length };
@@ -49,6 +51,17 @@ export function ChefDashboard({ user }: { user: StaffUser }) {
           hideCreateCta
         />
       </main>
+      <div className="hidden lg:block fixed bottom-0 right-0 pointer-events-none select-none">
+        <Image
+          src="/chef-illustration.png"
+          alt=""
+          width={380}
+          height={403}
+          className="object-contain"
+          draggable={false}
+          priority={false}
+        />
+      </div>
 
       <SideDrawer open={statsOpen} onClose={() => setStatsOpen(false)} title="Kitchen Stats">
         <div className="flex flex-col gap-3">

@@ -63,7 +63,7 @@ export function SideDrawer({
         aria-label={title}
       >
         <div className="flex items-center gap-3 px-5 py-4 border-b border-border">
-          <h3 className="font-heading italic text-lg text-foreground flex-1">{title}</h3>
+          <h3 className="font-heading font-bold text-lg text-foreground flex-1">{title}</h3>
           <button
             onClick={onClose}
             className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"

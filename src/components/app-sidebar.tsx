@@ -47,7 +47,7 @@ export function AppSidebar({ department }: { department: Department }) {
     >
       <div className="h-16 flex items-center justify-center border-b border-border flex-shrink-0">
         <div className="w-9 h-9 rounded-lg bg-brand/10 ring-1 ring-brand/20 flex items-center justify-center">
-          <span className="font-heading italic text-brand text-base">T</span>
+          <span className="font-heading font-bold text-brand text-base">T</span>
         </div>
       </div>
 

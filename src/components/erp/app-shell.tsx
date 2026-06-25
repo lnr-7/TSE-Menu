@@ -217,7 +217,7 @@ export function AppHeader({
     >
       <div className="px-7 py-4 flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-heading italic text-2xl text-foreground leading-tight truncate">{title}</h1>
+          <h1 className="font-heading font-bold text-2xl text-foreground leading-tight truncate">{title}</h1>
           {subtitle && (
             <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mt-0.5 font-semibold">
               {subtitle}
@@ -235,7 +235,7 @@ export function AppLogoWordmark() {
     <div className="inline-flex items-center gap-2.5">
       <Image src="/tse-icon.png" alt="TSE" width={28} height={24} className="object-contain" />
       <div>
-        <div className="font-heading italic text-base text-foreground leading-tight">The Steam Engine</div>
+        <div className="font-heading font-bold text-base text-foreground leading-tight">The Steam Engine</div>
         <div className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">
           Catering ERP
         </div>

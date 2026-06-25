@@ -81,7 +81,7 @@ export function SalesNewEvent({ onCancel, onCreated }: Props) {
       </button>
 
       <header>
-        <h1 className="font-heading italic text-4xl text-foreground leading-tight">New Event</h1>
+        <h1 className="font-heading font-bold text-4xl text-foreground leading-tight">New Event</h1>
         <p className="text-sm text-muted-foreground mt-1.5">
           Drop the event PDF to auto-fill or enter manually
         </p>

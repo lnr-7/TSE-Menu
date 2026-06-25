@@ -44,7 +44,7 @@ export function KitchenRequestStock() {
   return (
     <div className="max-w-4xl mx-auto space-y-7">
       <header>
-        <h1 className="font-heading italic text-4xl text-foreground leading-tight">Request Stock</h1>
+        <h1 className="font-heading font-bold text-4xl text-foreground leading-tight">Request Stock</h1>
         <p className="text-sm text-muted-foreground mt-1.5">
           Send a raw-material requirement to Stores when something is missing for an upcoming event
         </p>

@@ -1,6 +1,7 @@
 // TSE ERP compute layer — ports TSE_Web's computeDish / computeEvent / computeStaffing / computeLogistics
 
 import { RECIPE_MASTER } from "@/data/recipes";
+import { MENU_MASTER } from "@/data/menu-master";
 import type {
   ComputedDish,
   ComputedEvent,
@@ -12,6 +13,33 @@ import type {
 } from "@/lib/erp-types";
 
 export const RECIPE_MAP: Map<string, Recipe> = new Map(RECIPE_MASTER.map((r) => [r.code, r]));
+
+export type CuisineDept = "Indian" | "Chinese" | "Continental";
+
+const MENU_SUB_MAP = new Map(MENU_MASTER.map((m) => [m.code, m.subSection]));
+
+const SUB_TO_DEPT: Record<string, CuisineDept> = {
+  SI: "Indian", NI: "Indian", IND: "Indian", VEG: "Indian", NVR: "Indian", NVP: "Indian",
+  "South Indian": "Indian", "North Indian": "Indian", "Indian": "Indian",
+  "Premium": "Indian", "Items": "Indian", "BF": "Indian", "LTA": "Indian",
+  AS: "Chinese", "Asian": "Chinese",
+  CNF: "Continental", CT: "Continental", "Continental": "Continental",
+  IC: "Continental", "Ice-Creams": "Continental", "Confectionary": "Continental",
+};
+
+export function getDepartment(code: string): CuisineDept {
+  const recipe = RECIPE_MAP.get(code);
+  if (recipe?.subCategory) {
+    const dept = SUB_TO_DEPT[recipe.subCategory];
+    if (dept) return dept;
+  }
+  const menuSub = MENU_SUB_MAP.get(code);
+  if (menuSub) {
+    const dept = SUB_TO_DEPT[menuSub];
+    if (dept) return dept;
+  }
+  return "Indian";
+}
 
 export const PALETTE = [
   "#d97706",

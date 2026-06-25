@@ -82,7 +82,7 @@ export function KitchenWastageEntry() {
     return (
       <div className="space-y-6">
         <header>
-          <h1 className="font-heading italic text-4xl text-foreground leading-tight">Wastage Entry</h1>
+          <h1 className="font-heading font-bold text-4xl text-foreground leading-tight">Wastage Entry</h1>
           <p className="text-sm text-muted-foreground mt-1.5">
             Pick an event to log actual yields and wastage per menu item
           </p>
@@ -151,7 +151,7 @@ export function KitchenWastageEntry() {
       <section className="bg-card border border-border rounded-xl card-lift p-6">
         <div className="flex items-start justify-between gap-4 mb-5">
           <div>
-            <h1 className="font-heading italic text-3xl text-foreground leading-tight">
+            <h1 className="font-heading font-bold text-3xl text-foreground leading-tight">
               {selected.client_name}
             </h1>
             <div className="text-xs text-muted-foreground font-mono mt-1.5">{selected.event_code}</div>

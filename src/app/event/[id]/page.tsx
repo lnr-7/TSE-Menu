@@ -30,7 +30,8 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
       return;
     }
     setUserState(u);
-  }, [router]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!user) return null;
 
@@ -40,7 +41,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
     return (
       <AppShell user={user}>
         <div className="flex-1 flex flex-col items-center justify-center gap-3 px-6 py-20">
-          <div className="font-heading italic text-2xl text-foreground">Event not found</div>
+          <div className="font-heading font-bold text-2xl text-foreground">Event not found</div>
           <p className="text-sm text-muted-foreground">The event you&apos;re looking for doesn&apos;t exist or was deleted.</p>
           <button
             onClick={() => router.push("/dashboard")}
@@ -73,7 +74,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
             <ChevronLeft className="h-3.5 w-3.5" /> Dashboard
           </button>
           <div className="min-w-0 flex-1">
-            <div className="font-heading italic text-xl text-foreground leading-tight truncate">
+            <div className="font-heading font-bold text-xl text-foreground leading-tight truncate">
               {event.name}
             </div>
             <div className="text-[11px] text-muted-foreground flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">

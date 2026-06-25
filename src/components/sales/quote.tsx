@@ -93,7 +93,7 @@ export function SalesQuote({ eventId: _eventId, onBack }: Props) {
       </div>
 
       <header>
-        <h1 className="font-heading italic text-3xl text-foreground leading-tight">
+        <h1 className="font-heading font-bold text-3xl text-foreground leading-tight">
           Sales — Quote &amp; Cost
         </h1>
         <p className="text-sm text-muted-foreground mt-1.5">
@@ -158,12 +158,12 @@ export function SalesQuote({ eventId: _eventId, onBack }: Props) {
         <div className="flex items-start justify-between gap-6">
           <div>
             <div className="text-[10px] uppercase tracking-[0.2em] text-white/80">Cost Per Plate</div>
-            <div className="font-heading italic text-5xl mt-1">₹{Math.round(costPerPlate).toLocaleString("en-IN")}</div>
+            <div className="font-heading font-bold text-5xl mt-1">₹{Math.round(costPerPlate).toLocaleString("en-IN")}</div>
             <div className="text-xs text-white/80 mt-2">Total production ÷ {pax} pax · raw + labor + logistics + wastage</div>
           </div>
           <div className="text-right">
             <div className="text-[10px] uppercase tracking-[0.2em] text-white/80">Selling Price / Plate</div>
-            <div className="font-heading italic text-5xl mt-1">₹{sellingPricePerPax}</div>
+            <div className="font-heading font-bold text-5xl mt-1">₹{sellingPricePerPax}</div>
             <div
               className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-bold ${
                 margin < 0 ? "bg-red-600/80" : "bg-emerald-600/80"

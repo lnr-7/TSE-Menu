@@ -104,12 +104,11 @@ export default function LoginPage() {
 
         {/* Frosted-glass form card */}
         <div className="bg-card/85 dark:bg-card/75 border border-white/15 rounded-2xl p-8 backdrop-blur-xl shadow-2xl">
-          <h2 className="font-heading text-2xl text-foreground text-center mb-1 italic">
-            Staff Portal
-          </h2>
-          <p className="text-sm text-muted-foreground text-center mb-7">
-            Sign in to access your department
-          </p>
+          <div className="text-center mb-7">
+            <h2 className="font-heading font-bold text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
+              Welcome Back
+            </h2>
+          </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {serverError && (

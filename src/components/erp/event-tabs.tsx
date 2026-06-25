@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DollarSign, ChefHat, Package, Scale } from "lucide-react";
+import { DollarSign, ChefHat, Package } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ComputedEvent, EventRec } from "@/lib/erp-types";
 import type { Department } from "@/lib/types";
 import { SalesTab } from "@/components/erp/tabs/sales-tab";
 import { ProductionTab } from "@/components/erp/tabs/production-tab";
 import { StoresTab } from "@/components/erp/tabs/stores-tab";
-import { PlaceholderTab } from "@/components/erp/tabs/placeholder-tab";
 
 interface TabDef {
   id: string;
@@ -20,7 +19,6 @@ interface TabDef {
 const TABS: TabDef[] = [
   { id: "sales", label: "Sales", icon: DollarSign, visibleTo: ["sales"] },
   { id: "prod", label: "Production", icon: ChefHat, visibleTo: ["kitchen_production"] },
-  { id: "wastage", label: "Wastage", icon: Scale, visibleTo: ["kitchen_production"] },
   { id: "stores", label: "Stores", icon: Package, visibleTo: ["stores"] },
 ];
 
@@ -86,7 +84,6 @@ export function EventTabs({ event, computed, userDepartment, defaultTabId, onUpd
         {activeId === "sales" && <SalesTab event={event} computed={computed} onUpdate={onUpdate} />}
         {activeId === "prod" && <ProductionTab event={event} computed={computed} onUpdate={onUpdate} />}
         {activeId === "stores" && <StoresTab event={event} computed={computed} onUpdate={onUpdate} />}
-        {activeId === "wastage" && <PlaceholderTab title="Wastage" />}
       </main>
     </>
   );

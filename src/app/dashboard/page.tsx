@@ -20,7 +20,8 @@ export default function DashboardPage() {
       return;
     }
     setUserState(u);
-  }, [router]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!user) return null;
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CloudSun, Cloud, KeyRound, Save, Trash2, ExternalLink, Sun, Moon } from "lucide-react";
+import { Save, Trash2, Sun, Moon } from "lucide-react";
 import { getUser } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { getSettings, setSettings, clearLocalCache, type AppSettings } from "@/lib/settings";
@@ -43,47 +43,6 @@ export default function SettingsPage() {
     <AppShell user={user}>
       <AppHeader title="Settings" subtitle={user.full_name} />
       <main className="flex-1 px-7 py-7 space-y-6 overflow-x-hidden max-w-3xl">
-        {/* Weather integration */}
-        <section className="bg-card border border-border rounded-xl p-5">
-          <div className="flex items-center gap-2 mb-1">
-            <CloudSun className="h-4 w-4 text-brand" />
-            <h3 className="text-sm font-bold text-foreground">Weather Forecast</h3>
-          </div>
-          <p className="text-xs text-muted-foreground mb-5">
-            Show a 5-day weather outlook for each event. Free key from{" "}
-            <a
-              href="https://openweathermap.org/api"
-              target="_blank"
-              rel="noreferrer"
-              className="text-brand hover:underline inline-flex items-center gap-1"
-            >
-              OpenWeatherMap <ExternalLink className="h-3 w-3" />
-            </a>
-            .
-          </p>
-
-          <div className="space-y-4">
-            <Field label="OpenWeatherMap API Key" icon={KeyRound}>
-              <input
-                type="password"
-                value={form.openWeatherKey}
-                onChange={(e) => setForm((f) => ({ ...f, openWeatherKey: e.target.value }))}
-                placeholder="paste your API key"
-                className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-              />
-            </Field>
-            <Field label="Default City (used when event has no venue)" icon={Cloud}>
-              <input
-                type="text"
-                value={form.defaultCity}
-                onChange={(e) => setForm((f) => ({ ...f, defaultCity: e.target.value }))}
-                placeholder="Hyderabad,IN"
-                className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-              />
-            </Field>
-          </div>
-        </section>
-
         {/* Appearance */}
         <section className="bg-card border border-border rounded-xl p-5">
           <h3 className="text-sm font-bold text-foreground mb-4">Appearance</h3>
@@ -135,21 +94,3 @@ export default function SettingsPage() {
   );
 }
 
-function Field({
-  label,
-  icon: Icon,
-  children,
-}: {
-  label: string;
-  icon: typeof KeyRound;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-semibold mb-1.5">
-        <Icon className="h-3 w-3" /> {label}
-      </label>
-      {children}
-    </div>
-  );
-}

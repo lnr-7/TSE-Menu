@@ -39,7 +39,7 @@ export function EventsGrid({
         <div className="mx-auto w-12 h-12 rounded-full bg-brand/10 grid place-items-center mb-4">
           <Calendar className="h-5 w-5 text-brand" />
         </div>
-        <h3 className="font-heading italic text-xl text-foreground">
+        <h3 className="font-heading font-bold text-xl text-foreground">
           {emptyTitle ?? "No events yet"}
         </h3>
         <p className="text-sm text-muted-foreground mt-1.5 max-w-sm mx-auto">

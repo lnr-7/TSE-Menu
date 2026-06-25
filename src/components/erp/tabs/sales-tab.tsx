@@ -25,6 +25,7 @@ import {
   type DishMatch,
 } from "@/lib/compute";
 import { exportQuotePdf } from "@/lib/pdf-export";
+import { exportMenuPdf } from "@/lib/pdf-menu-export";
 
 interface Props {
   event: EventRec;
@@ -42,12 +43,20 @@ export function SalesTab({ event, computed, onUpdate }: Props) {
 
   const totalDishes = event.sessions.reduce((a, s) => a + s.selectedDishCodes.length, 0);
 
-  function downloadDraftPdf() {
+  function downloadQuotePdf() {
     if (totalDishes === 0) {
       alert("Add at least one dish to the menu before exporting the quote.");
       return;
     }
     exportQuotePdf(event, computed);
+  }
+
+  function downloadMenuPdf() {
+    if (totalDishes === 0) {
+      alert("Add at least one dish to the menu before exporting.");
+      return;
+    }
+    exportMenuPdf(event, computed);
   }
 
   function sendToTeams() {
@@ -93,11 +102,18 @@ export function SalesTab({ event, computed, onUpdate }: Props) {
           </span>
         )}
         <button
-          onClick={downloadDraftPdf}
+          onClick={downloadMenuPdf}
           disabled={totalDishes === 0}
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold text-foreground transition-colors cursor-pointer"
         >
-          <Download className="h-4 w-4" /> Save Draft (PDF)
+          <FileText className="h-4 w-4" /> Menu PDF
+        </button>
+        <button
+          onClick={downloadQuotePdf}
+          disabled={totalDishes === 0}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold text-foreground transition-colors cursor-pointer"
+        >
+          <Download className="h-4 w-4" /> Quote PDF
         </button>
         <button
           onClick={sendToTeams}
@@ -667,8 +683,8 @@ function PDFImportPanel({
     }
     setProcessing(true);
     try {
-      const pdfjsLib = await import("pdfjs-dist");
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+      const pdfjsLib = await import("pdfjs-dist/build/pdf");
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
       const buf = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
       const allLines: string[] = [];

@@ -58,7 +58,7 @@ export function KitchenRecipes() {
     <div className="space-y-6">
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <h1 className="font-heading italic text-4xl text-foreground leading-tight">Recipes</h1>
+          <h1 className="font-heading font-bold text-4xl text-foreground leading-tight">Recipes</h1>
           <p className="text-sm text-muted-foreground mt-1.5">
             {loading ? "Loading…" : `${rows.length.toLocaleString("en-IN")} recipes across ${grouped.length} categories`}
           </p>

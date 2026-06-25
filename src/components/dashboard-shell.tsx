@@ -80,7 +80,7 @@ export function DashboardShell({ slug, children }: DashboardShellProps) {
               <TseLogo size={32} showText={false} />
             </div>
             <div>
-              <h1 className="font-heading text-lg italic leading-tight" style={{ color: "var(--header-foreground)" }}>
+              <h1 className="font-heading font-bold text-lg italic leading-tight" style={{ color: "var(--header-foreground)" }}>
                 {config.label}
               </h1>
               <span className="text-[10px] tracking-[0.2em] uppercase opacity-60">

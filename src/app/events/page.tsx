@@ -160,7 +160,7 @@ export default function EventsPage() {
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-              <div className="font-heading italic text-base text-foreground min-w-[140px] text-center">
+              <div className="font-heading font-bold text-base text-foreground min-w-[140px] text-center">
                 {monthLabel}
               </div>
               <button
@@ -365,7 +365,7 @@ function FilteredList({ events }: { events: EventRec[] }) {
   if (events.length === 0) {
     return (
       <div className="bg-card border border-dashed border-border rounded-2xl px-6 py-16 text-center">
-        <h3 className="font-heading italic text-xl text-foreground">No matches</h3>
+        <h3 className="font-heading font-bold text-xl text-foreground">No matches</h3>
         <p className="text-sm text-muted-foreground mt-1.5">Adjust filters in the side drawer.</p>
       </div>
     );
@@ -415,7 +415,7 @@ function FilterDrawer({
         aria-label="Filters"
       >
         <div className="flex items-center gap-3 px-5 py-4 border-b border-border">
-          <h3 className="font-heading italic text-lg text-foreground flex-1">Filters</h3>
+          <h3 className="font-heading font-bold text-lg text-foreground flex-1">Filters</h3>
           <button
             onClick={onClose}
             className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"

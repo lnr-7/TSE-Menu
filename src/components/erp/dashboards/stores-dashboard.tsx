@@ -16,19 +16,20 @@ export function StoresDashboard({ user }: { user: StaffUser }) {
   const stats = useMemo(() => {
     let openRequests = 0,
       shortLines = 0,
-      receivedLines = 0,
-      pendingLines = 0;
+      inStockLines = 0,
+      uncheckedEvents = 0;
     for (const e of events) {
-      const stk = e.stockStatus ?? {};
-      const vals = Object.values(stk);
+      if (e.status === "Draft") continue;
+      const checks = e.stockChecks ?? {};
+      const vals = Object.values(checks);
       if (vals.length > 0) openRequests++;
+      else if (e.sessions.some((s) => s.selectedDishCodes.length > 0)) uncheckedEvents++;
       for (const v of vals) {
-        if (v === "short") shortLines++;
-        else if (v === "received") receivedLines++;
-        else pendingLines++;
+        if (v.inStock) inStockLines++;
+        else shortLines++;
       }
     }
-    return { openRequests, shortLines, receivedLines, pendingLines };
+    return { openRequests, shortLines, inStockLines, uncheckedEvents };
   }, [events]);
 
   return (
@@ -50,15 +51,15 @@ export function StoresDashboard({ user }: { user: StaffUser }) {
 
       <SideDrawer open={statsOpen} onClose={() => setStatsOpen(false)} title="Stores Stats">
         <div className="flex flex-col gap-3">
-          <Kpi label="Open Indents" value={String(stats.openRequests)} icon={Box} tone="brand" />
+          <Kpi label="Events Checked" value={String(stats.openRequests)} icon={Box} tone="brand" />
           <Kpi
-            label="Short"
+            label="Short Items"
             value={String(stats.shortLines)}
             icon={AlertCircle}
             tone={stats.shortLines > 0 ? "red" : "default"}
           />
-          <Kpi label="Pending" value={String(stats.pendingLines)} icon={Package} tone="amber" />
-          <Kpi label="Received" value={String(stats.receivedLines)} icon={PackageCheck} tone="green" />
+          <Kpi label="Unchecked Events" value={String(stats.uncheckedEvents)} icon={Package} tone="amber" />
+          <Kpi label="In Stock" value={String(stats.inStockLines)} icon={PackageCheck} tone="green" />
         </div>
       </SideDrawer>
     </>

@@ -21,7 +21,8 @@ export default function NewEventPage() {
       return;
     }
     setUserState(u);
-  }, [router]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!user) return null;
 
@@ -32,7 +33,7 @@ export default function NewEventPage() {
         <AppHeader title="Access restricted" subtitle="New Event" />
         <main className="flex-1 px-7 py-12">
           <div className="bg-card border border-border rounded-2xl px-6 py-12 text-center max-w-md mx-auto">
-            <h3 className="font-heading italic text-xl text-foreground">Only Sales can create events</h3>
+            <h3 className="font-heading font-bold text-xl text-foreground">Only Sales can create events</h3>
             <p className="text-sm text-muted-foreground mt-2">
               Ask your Sales team to set up the event first. Once the menu is finalized, you&apos;ll see it on your dashboard.
             </p>
@@ -94,7 +95,7 @@ function NewEventForm({ onCreate }: { onCreate: (e: EventRec) => void }) {
       alert("Event name and client are required");
       return;
     }
-    const id = `EVT-${Date.now().toString(36).toUpperCase()}`;
+    const id = `EVT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
     const event: EventRec = {
       id,
       name: form.name.trim(),
