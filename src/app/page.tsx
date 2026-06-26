@@ -9,7 +9,7 @@ import { Eye, EyeOff, AlertCircle, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { TseLogo } from "@/components/tse-logo";
+import { TseBrandLogo } from "@/components/tse-brand-logo";
 import Grainient from "@/components/ui/effects/grainient";
 import { supabase } from "@/lib/supabase";
 import { useTheme } from "@/lib/theme";
@@ -68,10 +68,10 @@ export default function LoginPage() {
           color1="#a76d12"
           color2="#ef9700"
           color3="#f1b53d"
-          timeSpeed={0.25}
-          warpStrength={1.0}
+          timeSpeed={0.5}
+          warpStrength={1.2}
           warpFrequency={5.0}
-          warpSpeed={2.0}
+          warpSpeed={3.0}
           warpAmplitude={50.0}
           rotationAmount={500.0}
           noiseScale={2.0}
@@ -97,9 +97,15 @@ export default function LoginPage() {
       </button>
 
       <div className="w-full max-w-[420px] px-5 relative z-10">
-        {/* Clean logo, no background */}
-        <div className="flex justify-center mb-8 drop-shadow-2xl">
-          <TseLogo size={180} />
+        {/* Brand logo — white text, golden outline for dark bg contrast */}
+        <div className="flex flex-col items-center mb-8">
+          <div className="drop-shadow-2xl">
+            <TseBrandLogo size={200} textColor="#ffffff" outlineColor="#ef9700" />
+          </div>
+          <div className="flex items-center gap-2.5 mt-3">
+            <span className="block w-2.5 h-2.5 rounded-full bg-[#5C4A1E]" />
+            <span className="block w-2.5 h-2.5 rounded-full bg-[#EF9700]" />
+          </div>
         </div>
 
         {/* Frosted-glass form card */}
