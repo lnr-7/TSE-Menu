@@ -91,12 +91,11 @@ export function AppShell({
             title="The Steam Engine"
           >
             <Image
-              src="/tse-logo.png"
+              src="/tse-logo-white.png"
               alt="The Steam Engine"
               width={110}
               height={88}
               className="object-contain drop-shadow-md"
-              style={{ filter: "brightness(0) invert(1)" }}
               priority
             />
           </button>
