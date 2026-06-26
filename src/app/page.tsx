@@ -9,7 +9,7 @@ import { Eye, EyeOff, AlertCircle, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { TseBrandLogo } from "@/components/tse-brand-logo";
+import Image from "next/image";
 import Grainient from "@/components/ui/effects/grainient";
 import { supabase } from "@/lib/supabase";
 import { useTheme } from "@/lib/theme";
@@ -97,14 +97,21 @@ export default function LoginPage() {
       </button>
 
       <div className="w-full max-w-[420px] px-5 relative z-10">
-        {/* Brand logo — white text, golden outline for dark bg contrast */}
+        {/* Brand logo — white version on dark bg, transparent background */}
         <div className="flex flex-col items-center mb-8">
           <div className="drop-shadow-2xl">
-            <TseBrandLogo size={200} textColor="#ffffff" outlineColor="#ef9700" />
+            <Image
+              src="/tse-logo-white.png"
+              alt="The Steam Engine Catering"
+              width={220}
+              height={175}
+              className="object-contain"
+              priority
+            />
           </div>
-          <div className="flex items-center gap-2.5 mt-3">
-            <span className="block w-2.5 h-2.5 rounded-full bg-[#5C4A1E]" />
-            <span className="block w-2.5 h-2.5 rounded-full bg-[#EF9700]" />
+          <div className="flex items-center gap-2.5 mt-4">
+            <span className="block w-2 h-2 rounded-full bg-[#5C4A1E]" />
+            <span className="block w-2 h-2 rounded-full bg-[#EF9700]" />
           </div>
         </div>
 
