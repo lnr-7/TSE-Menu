@@ -99,7 +99,7 @@ export function AppShell({
           }}
         >
           <Image
-            src="/tse-logo-white.png"
+            src="/tse-logo.png"
             alt="The Steam Engine"
             width={110}
             height={88}
