@@ -98,21 +98,15 @@ export default function LoginPage() {
 
       <div className="w-full max-w-[420px] px-5 relative z-10">
         {/* Brand logo — white version on dark bg, transparent background */}
-        <div className="flex flex-col items-center mb-8">
-          <div className="drop-shadow-2xl">
-            <Image
-              src="/tse-logo-white.png"
-              alt="The Steam Engine Catering"
-              width={220}
-              height={175}
-              className="object-contain"
-              priority
-            />
-          </div>
-          <div className="flex items-center gap-2.5 mt-4">
-            <span className="block w-2 h-2 rounded-full bg-[#5C4A1E]" />
-            <span className="block w-2 h-2 rounded-full bg-[#EF9700]" />
-          </div>
+        <div className="flex justify-center mb-8 drop-shadow-2xl">
+          <Image
+            src="/tse-logo-white.png"
+            alt="The Steam Engine Catering"
+            width={220}
+            height={175}
+            className="object-contain"
+            priority
+          />
         </div>
 
         {/* Frosted-glass form card */}
