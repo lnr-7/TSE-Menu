@@ -64,9 +64,7 @@ export function AppShell({
   const { theme, toggle } = useTheme();
   const deptCfg = DEPARTMENT_CONFIG[user.department];
   const [open, setOpen] = useState(false);
-  const isDark = theme === "dark";
-  const collapsedIconColor = isDark ? "text-white/70 hover:text-white" : "text-foreground/70 hover:text-foreground";
-  const collapsedActiveColor = "bg-brand text-white shadow-md shadow-brand/30";
+  const activeColor = "bg-brand text-white shadow-md shadow-brand/30";
 
   return (
     <div className="min-h-screen bg-background">
@@ -77,10 +75,10 @@ export function AppShell({
         className="fixed inset-y-0 left-0 z-40 flex flex-col overflow-hidden py-2"
         style={{
           width: open ? EXPANDED_W : COLLAPSED_W,
-          transition: "width 350ms cubic-bezier(0.32, 0.72, 0, 1), background-color 350ms cubic-bezier(0.32, 0.72, 0, 1), border-color 350ms cubic-bezier(0.32, 0.72, 0, 1)",
-          backgroundColor: open ? "var(--header)" : "transparent",
+          transition: "width 350ms cubic-bezier(0.32, 0.72, 0, 1)",
+          backgroundColor: "var(--header)",
           color: "var(--header-foreground)",
-          borderRight: `1px solid ${open ? "var(--header-border)" : "transparent"}`,
+          borderRight: "1px solid var(--header-border)",
         }}
       >
         {/* Logo — fades + slides in smoothly */}
@@ -118,9 +116,7 @@ export function AppShell({
                 key={item.id}
                 onClick={() => router.push(item.href)}
                 className={`relative flex items-center gap-3 rounded-lg cursor-pointer overflow-hidden ${
-                  on
-                    ? collapsedActiveColor
-                    : open ? "hover:bg-white/8 text-white/65 hover:text-white" : collapsedIconColor
+                  on ? activeColor : "hover:bg-white/8 text-white/60 hover:text-white"
                 }`}
                 style={{
                   height: 36,
@@ -151,9 +147,7 @@ export function AppShell({
         <div className="flex flex-col gap-1 px-2 mt-auto">
           <button
             onClick={toggle}
-            className={`flex items-center gap-3 rounded-lg cursor-pointer overflow-hidden ${
-              open ? "hover:bg-white/10 text-white/65 hover:text-white" : collapsedIconColor
-            }`}
+            className="flex items-center gap-3 rounded-lg cursor-pointer overflow-hidden hover:bg-white/10 text-white/60 hover:text-white"
             style={{
               height: 34,
               paddingLeft: open ? 12 : 0,
@@ -180,9 +174,7 @@ export function AppShell({
               clearUser();
               router.replace("/");
             }}
-            className={`flex items-center gap-3 rounded-lg hover:bg-destructive/30 cursor-pointer overflow-hidden ${
-              open ? "text-white/65 hover:text-white" : collapsedIconColor
-            }`}
+            className="flex items-center gap-3 rounded-lg hover:bg-destructive/30 cursor-pointer overflow-hidden text-white/60 hover:text-white"
             style={{
               height: 34,
               paddingLeft: open ? 12 : 0,
