@@ -8,7 +8,6 @@ import {
   Calendar as CalendarIcon,
   List,
   Plus,
-  Menu,
   X,
   Maximize2,
   Minimize2,
