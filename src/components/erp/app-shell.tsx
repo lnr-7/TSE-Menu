@@ -74,7 +74,7 @@ export function AppShell({
       <aside
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
-        className="fixed inset-y-0 left-0 z-40 flex flex-col overflow-hidden"
+        className="fixed inset-y-0 left-0 z-40 flex flex-col overflow-hidden py-2"
         style={{
           width: open ? EXPANDED_W : COLLAPSED_W,
           transition: "width 350ms cubic-bezier(0.32, 0.72, 0, 1), background-color 350ms cubic-bezier(0.32, 0.72, 0, 1), border-color 350ms cubic-bezier(0.32, 0.72, 0, 1)",
@@ -109,7 +109,7 @@ export function AppShell({
         </button>
 
         {/* Nav */}
-        <nav className="flex-1 flex flex-col gap-1 px-1.5">
+        <nav className="flex-1 flex flex-col gap-1 px-2">
           {NAV.map((item) => {
             const Icon = item.icon;
             const on = item.match(pathname);
@@ -148,7 +148,7 @@ export function AppShell({
         </nav>
 
         {/* Bottom */}
-        <div className="flex flex-col gap-1 px-1.5 mt-auto">
+        <div className="flex flex-col gap-1 px-2 mt-auto">
           <button
             onClick={toggle}
             className={`flex items-center gap-3 rounded-lg cursor-pointer overflow-hidden ${
