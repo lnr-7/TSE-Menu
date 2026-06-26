@@ -65,7 +65,7 @@ export function EventsGrid({
           <span>{error} · showing cached events.</span>
         </div>
       )}
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {events.map((e) => {
         const c = computeEvent(e);
         const costPerPax = c.totalPax > 0 ? c.ledger.production / c.totalPax : 0;
@@ -111,7 +111,7 @@ export function EventsGrid({
           </SpotlightCard>
         );
       })}
-    </div>
+      </div>
     </div>
   );
 }
