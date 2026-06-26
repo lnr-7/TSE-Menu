@@ -75,33 +75,46 @@ export function AppShell({
         className="fixed inset-y-0 left-0 z-40 flex flex-col overflow-hidden py-2"
         style={{
           width: open ? EXPANDED_W : COLLAPSED_W,
-          transition: "width 350ms cubic-bezier(0.32, 0.72, 0, 1)",
+          transition: "width 500ms cubic-bezier(0.32, 0.72, 0, 1)",
           backgroundColor: "var(--header)",
           color: "var(--header-foreground)",
           borderRight: "1px solid var(--header-border)",
         }}
       >
-        {/* Logo — fades + slides in smoothly */}
+        {/* Logo — small icon when collapsed, full logo when expanded */}
         <button
           onClick={() => router.push("/dashboard")}
-          className="cursor-pointer hover:opacity-80 flex items-center justify-center shrink-0 overflow-hidden"
+          className="cursor-pointer hover:opacity-80 flex items-center justify-center shrink-0 overflow-hidden relative"
           title="The Steam Engine"
           style={{
-            height: open ? 88 : 0,
-            marginBottom: open ? 16 : 0,
-            opacity: open ? 1 : 0,
-            transform: open ? "translateY(0)" : "translateY(-8px)",
-            pointerEvents: open ? "auto" : "none",
-            transition: "all 350ms cubic-bezier(0.32, 0.72, 0, 1)",
-            transitionDelay: open ? "80ms" : "0ms",
+            height: open ? 96 : 40,
+            marginBottom: open ? 8 : 4,
+            transition: "height 500ms cubic-bezier(0.32, 0.72, 0, 1), margin-bottom 500ms cubic-bezier(0.32, 0.72, 0, 1)",
           }}
         >
+          <Image
+            src="/tse-icon.png"
+            alt="TSE"
+            width={22}
+            height={18}
+            className="object-contain absolute"
+            style={{
+              opacity: open ? 0 : 0.7,
+              transition: "opacity 300ms ease",
+            }}
+          />
           <Image
             src="/tse-logo.png"
             alt="The Steam Engine"
             width={110}
             height={88}
-            className="object-contain drop-shadow-md"
+            className="object-contain drop-shadow-md absolute"
+            style={{
+              opacity: open ? 1 : 0,
+              transform: open ? "scale(1)" : "scale(0.85)",
+              transition: "opacity 400ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1)",
+              transitionDelay: open ? "150ms" : "0ms",
+            }}
             priority
           />
         </button>
@@ -122,7 +135,7 @@ export function AppShell({
                   height: 36,
                   paddingLeft: open ? 12 : 0,
                   justifyContent: open ? "flex-start" : "center",
-                  transition: "padding-left 350ms cubic-bezier(0.32, 0.72, 0, 1), background-color 200ms ease, color 200ms ease",
+                  transition: "padding-left 500ms cubic-bezier(0.32, 0.72, 0, 1), background-color 200ms ease, color 200ms ease",
                 }}
                 title={open ? undefined : item.label}
               >
@@ -132,8 +145,8 @@ export function AppShell({
                   style={{
                     opacity: open ? 1 : 0,
                     transform: open ? "translateX(0)" : "translateX(-8px)",
-                    transition: "opacity 280ms cubic-bezier(0.32, 0.72, 0, 1), transform 350ms cubic-bezier(0.32, 0.72, 0, 1)",
-                    transitionDelay: open ? "120ms" : "0ms",
+                    transition: "opacity 350ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1)",
+                    transitionDelay: open ? "150ms" : "0ms",
                   }}
                 >
                   {item.label}
@@ -152,7 +165,7 @@ export function AppShell({
               height: 34,
               paddingLeft: open ? 12 : 0,
               justifyContent: open ? "flex-start" : "center",
-              transition: "padding-left 350ms cubic-bezier(0.32, 0.72, 0, 1), background-color 200ms ease, color 200ms ease",
+              transition: "padding-left 500ms cubic-bezier(0.32, 0.72, 0, 1), background-color 200ms ease, color 200ms ease",
             }}
             title={open ? undefined : "Toggle theme"}
           >
@@ -162,8 +175,8 @@ export function AppShell({
               style={{
                 opacity: open ? 1 : 0,
                 transform: open ? "translateX(0)" : "translateX(-8px)",
-                transition: "opacity 280ms cubic-bezier(0.32, 0.72, 0, 1), transform 350ms cubic-bezier(0.32, 0.72, 0, 1)",
-                transitionDelay: open ? "120ms" : "0ms",
+                transition: "opacity 350ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1)",
+                transitionDelay: open ? "150ms" : "0ms",
               }}
             >
               {theme === "dark" ? "Light mode" : "Dark mode"}
@@ -179,7 +192,7 @@ export function AppShell({
               height: 34,
               paddingLeft: open ? 12 : 0,
               justifyContent: open ? "flex-start" : "center",
-              transition: "padding-left 350ms cubic-bezier(0.32, 0.72, 0, 1), background-color 200ms ease, color 200ms ease",
+              transition: "padding-left 500ms cubic-bezier(0.32, 0.72, 0, 1), background-color 200ms ease, color 200ms ease",
             }}
             title={open ? undefined : "Sign out"}
           >
@@ -189,8 +202,8 @@ export function AppShell({
               style={{
                 opacity: open ? 1 : 0,
                 transform: open ? "translateX(0)" : "translateX(-8px)",
-                transition: "opacity 280ms cubic-bezier(0.32, 0.72, 0, 1), transform 350ms cubic-bezier(0.32, 0.72, 0, 1)",
-                transitionDelay: open ? "120ms" : "0ms",
+                transition: "opacity 350ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1)",
+                transitionDelay: open ? "150ms" : "0ms",
               }}
             >
               Sign out
@@ -202,7 +215,7 @@ export function AppShell({
             style={{
               paddingLeft: open ? 4 : 0,
               justifyContent: open ? "flex-start" : "center",
-              transition: "padding-left 350ms cubic-bezier(0.32, 0.72, 0, 1)",
+              transition: "padding-left 500ms cubic-bezier(0.32, 0.72, 0, 1)",
             }}
           >
             <div
@@ -217,8 +230,8 @@ export function AppShell({
               style={{
                 opacity: open ? 1 : 0,
                 transform: open ? "translateX(0)" : "translateX(-8px)",
-                transition: "opacity 280ms cubic-bezier(0.32, 0.72, 0, 1), transform 350ms cubic-bezier(0.32, 0.72, 0, 1)",
-                transitionDelay: open ? "120ms" : "0ms",
+                transition: "opacity 350ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1)",
+                transitionDelay: open ? "150ms" : "0ms",
                 pointerEvents: open ? "auto" : "none",
               }}
             >
