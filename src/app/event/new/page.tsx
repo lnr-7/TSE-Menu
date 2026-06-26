@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, Plus } from "lucide-react";
+import { ChevronLeft, Plus, Upload, FileText } from "lucide-react";
 import { getUser } from "@/lib/auth";
 import { useEvents } from "@/lib/event-store";
 import { AppShell, AppHeader } from "@/components/erp/app-shell";
@@ -85,9 +85,21 @@ function NewEventForm({ onCreate }: { onCreate: (e: EventRec) => void }) {
     category: "Premium" as EventCategory,
     pax: 100,
   });
+  const [pdf, setPdf] = useState<File | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const update = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) =>
     setForm((s) => ({ ...s, [k]: v }));
+
+  function acceptFile(f: File | undefined) {
+    if (!f) return;
+    if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) {
+      alert("PDF files only");
+      return;
+    }
+    setPdf(f);
+  }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -128,89 +140,140 @@ function NewEventForm({ onCreate }: { onCreate: (e: EventRec) => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-3xl space-y-6">
-      <div className="bg-card border border-border rounded-xl card-lift p-6 space-y-5">
-        <h3 className="text-sm font-bold text-foreground">Event Details</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Field label="Event Name">
+    <form onSubmit={submit} className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+        {/* Left — Event Details */}
+        <div className="lg:col-span-3 bg-card border border-border rounded-xl card-lift p-6 space-y-5">
+          <h3 className="text-sm font-bold text-foreground">Event Details</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Event Name">
+              <input
+                required
+                type="text"
+                value={form.name}
+                onChange={(e) => update("name", e.target.value)}
+                placeholder="Mrs. Shailaja Reddy — Sangeet"
+                className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+              />
+            </Field>
+            <Field label="Client Name">
+              <input
+                required
+                type="text"
+                value={form.client}
+                onChange={(e) => update("client", e.target.value)}
+                placeholder="Shailaja Reddy"
+                className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+              />
+            </Field>
+            <Field label="Date">
+              <input
+                required
+                type="date"
+                value={form.date}
+                onChange={(e) => update("date", e.target.value)}
+                className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+              />
+            </Field>
+            <Field label="Venue">
+              <input
+                type="text"
+                value={form.venue}
+                onChange={(e) => update("venue", e.target.value)}
+                placeholder="Momentous Convention, Hyderabad"
+                className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+              />
+            </Field>
+            <Field label="Event Type">
+              <select
+                value={form.type}
+                onChange={(e) => update("type", e.target.value)}
+                className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
+              >
+                {["Wedding", "Sangeet", "Reception", "Engagement", "Ceremony", "Corporate", "Conference", "BirthdayParty", "Social", "Other"].map(
+                  (t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ),
+                )}
+              </select>
+            </Field>
+            <Field label="Category">
+              <select
+                value={form.category}
+                onChange={(e) => update("category", e.target.value as EventCategory)}
+                className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
+              >
+                <option value="Standard">Standard</option>
+                <option value="Premium">Premium</option>
+                <option value="Ultra Premium">Ultra Premium</option>
+              </select>
+            </Field>
+            <Field label="Pax (Headcount)">
+              <input
+                required
+                type="number"
+                min={1}
+                value={form.pax}
+                onChange={(e) => update("pax", Math.max(1, Number(e.target.value) || 1))}
+                className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+              />
+            </Field>
+          </div>
+        </div>
+
+        {/* Right — Menu PDF Upload */}
+        <div className="lg:col-span-2 bg-card border border-border rounded-xl card-lift p-6 space-y-4">
+          <h3 className="text-sm font-bold text-foreground">Menu PDF</h3>
+          <p className="text-xs text-muted-foreground">
+            Drop the client&apos;s menu PDF here. It will be auto-parsed on the next screen to populate dishes.
+          </p>
+          <label
+            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => { e.preventDefault(); setDragging(false); acceptFile(e.dataTransfer.files?.[0]); }}
+            className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed py-12 cursor-pointer transition-colors ${
+              dragging
+                ? "border-brand bg-brand/10"
+                : pdf
+                  ? "border-brand/40 bg-brand/5"
+                  : "border-border hover:border-brand/40 hover:bg-brand/5"
+            }`}
+          >
             <input
-              required
-              type="text"
-              value={form.name}
-              onChange={(e) => update("name", e.target.value)}
-              placeholder="Mrs. Shailaja Reddy — Sangeet"
-              className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+              ref={fileRef}
+              type="file"
+              accept="application/pdf"
+              className="hidden"
+              onChange={(e) => acceptFile(e.target.files?.[0] ?? undefined)}
             />
-          </Field>
-          <Field label="Client Name">
-            <input
-              required
-              type="text"
-              value={form.client}
-              onChange={(e) => update("client", e.target.value)}
-              placeholder="Shailaja Reddy"
-              className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-            />
-          </Field>
-          <Field label="Date">
-            <input
-              required
-              type="date"
-              value={form.date}
-              onChange={(e) => update("date", e.target.value)}
-              className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-            />
-          </Field>
-          <Field label="Venue">
-            <input
-              type="text"
-              value={form.venue}
-              onChange={(e) => update("venue", e.target.value)}
-              placeholder="Momentous Convention, Hyderabad"
-              className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-            />
-          </Field>
-          <Field label="Event Type">
-            <select
-              value={form.type}
-              onChange={(e) => update("type", e.target.value)}
-              className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
-            >
-              {["Wedding", "Sangeet", "Reception", "Engagement", "Ceremony", "Corporate", "Conference", "BirthdayParty", "Social", "Other"].map(
-                (t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ),
-              )}
-            </select>
-          </Field>
-          <Field label="Category">
-            <select
-              value={form.category}
-              onChange={(e) => update("category", e.target.value as EventCategory)}
-              className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand cursor-pointer"
-            >
-              <option value="Standard">Standard</option>
-              <option value="Premium">Premium</option>
-              <option value="Ultra Premium">Ultra Premium</option>
-            </select>
-          </Field>
-          <Field label="Pax (Headcount)">
-            <input
-              required
-              type="number"
-              min={1}
-              value={form.pax}
-              onChange={(e) => update("pax", Math.max(1, Number(e.target.value) || 1))}
-              className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
-            />
-          </Field>
+            {pdf ? (
+              <div className="flex flex-col items-center gap-2 text-center">
+                <FileText className="h-8 w-8 text-brand" />
+                <span className="text-sm font-medium text-foreground">{pdf.name}</span>
+                <button
+                  type="button"
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); setPdf(null); }}
+                  className="text-xs text-destructive hover:underline cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-2 text-center">
+                <Upload className="h-8 w-8 text-brand/60" />
+                <div className="text-sm font-medium text-foreground">Drop menu PDF here</div>
+                <div className="text-xs text-muted-foreground">or click to browse</div>
+              </div>
+            )}
+          </label>
         </div>
       </div>
+
       <div className="flex items-center justify-end gap-3">
         <p className="text-xs text-muted-foreground mr-auto">
-          You can add more sessions, refine costs, and import the menu PDF on the next screen.
+          You can add more sessions and refine costs on the next screen.
         </p>
         <button
           type="submit"
