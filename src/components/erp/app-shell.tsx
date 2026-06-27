@@ -141,7 +141,7 @@ export function AppShell({
               >
                 <Icon className="h-[16px] w-[16px] shrink-0" />
                 <span
-                  className="text-sm font-medium whitespace-nowrap"
+                  className="text-sm font-medium whitespace-nowrap text-white/60"
                   style={{
                     opacity: open ? 1 : 0,
                     transform: open ? "translateX(0)" : "translateX(-8px)",
@@ -171,7 +171,7 @@ export function AppShell({
           >
             {theme === "dark" ? <Sun className="h-[16px] w-[16px] shrink-0" /> : <Moon className="h-[16px] w-[16px] shrink-0" />}
             <span
-              className="text-xs font-medium whitespace-nowrap"
+              className="text-xs font-medium whitespace-nowrap text-white/60"
               style={{
                 opacity: open ? 1 : 0,
                 transform: open ? "translateX(0)" : "translateX(-8px)",
@@ -198,7 +198,7 @@ export function AppShell({
           >
             <LogOut className="h-[16px] w-[16px] shrink-0" />
             <span
-              className="text-xs font-medium whitespace-nowrap"
+              className="text-xs font-medium whitespace-nowrap text-white/60"
               style={{
                 opacity: open ? 1 : 0,
                 transform: open ? "translateX(0)" : "translateX(-8px)",
@@ -235,7 +235,7 @@ export function AppShell({
                 pointerEvents: open ? "auto" : "none",
               }}
             >
-              <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
+              <div className="text-xs font-semibold text-white/80 truncate">{user.full_name}</div>
               <div className="text-[10px] text-white/50 truncate">{deptCfg.label}</div>
             </div>
           </div>
