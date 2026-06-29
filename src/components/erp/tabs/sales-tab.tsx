@@ -95,33 +95,34 @@ export function SalesTab({ event, computed, onUpdate }: Props) {
         onUpdate={onUpdate}
       />
 
-      <section className="rounded-xl border border-border bg-card/95 p-3 flex flex-wrap items-center justify-end gap-3 sticky bottom-3 backdrop-blur-md shadow-lg">
+      <section className="rounded-xl border border-border glass-heavy p-3.5 flex flex-wrap items-center justify-end gap-3 sticky bottom-3 shadow-xl card-lift-lg">
         {sent && (
-          <span className="text-[11px] font-semibold text-emerald-600 inline-flex items-center gap-1.5 mr-auto">
+          <span className="text-[11px] font-bold text-emerald-600 inline-flex items-center gap-1.5 mr-auto">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
             <CheckCircle2 className="h-3.5 w-3.5" /> Sent to teams
           </span>
         )}
         <button
           onClick={downloadMenuPdf}
           disabled={totalDishes === 0}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold text-foreground transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border bg-card hover:bg-muted hover:border-foreground/20 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-bold text-foreground transition-all duration-200 cursor-pointer group"
         >
-          <FileText className="h-4 w-4" /> Menu PDF
+          <FileText className="h-4 w-4 group-hover:scale-110 transition-transform" /> Menu PDF
         </button>
         <button
           onClick={downloadQuotePdf}
           disabled={totalDishes === 0}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-border bg-card hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold text-foreground transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border bg-card hover:bg-muted hover:border-foreground/20 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-bold text-foreground transition-all duration-200 cursor-pointer group"
         >
-          <Download className="h-4 w-4" /> Quote PDF
+          <Download className="h-4 w-4 group-hover:scale-110 transition-transform" /> Quote PDF
         </button>
         <button
           onClick={sendToTeams}
           disabled={totalDishes === 0}
-          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-md text-white text-sm font-semibold shadow-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white text-sm font-bold shadow-lg transition-all duration-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:-translate-y-0.5 ${
             sent
-              ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20"
-              : "bg-brand hover:bg-brand-dark shadow-brand/20"
+              ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25"
+              : "bg-brand hover:bg-brand-dark shadow-brand/30 hover:shadow-brand/50"
           }`}
         >
           {sent ? (
@@ -159,8 +160,11 @@ function EventDetailsCard({
     }));
 
   return (
-    <section className="bg-card border border-border rounded-xl p-5">
-      <h3 className="text-sm font-bold text-foreground mb-4">Event Details</h3>
+    <section className="bg-card border border-border rounded-xl p-5 card-lift animate-fade-in-up">
+      <h3 className="text-sm font-bold text-foreground mb-5 flex items-center gap-2">
+        <span className="w-1 h-4 rounded-full bg-brand" />
+        Event Details
+      </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <Field label="Event Name">
           <input
@@ -266,12 +270,12 @@ function EventDetailsCard({
 }
 
 const inpCls =
-  "h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand";
+  "h-10 w-full rounded-lg border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all duration-200 hover:border-foreground/20";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-medium mb-1.5">
+      <label className="block text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-bold mb-1.5">
         {label}
       </label>
       {children}
@@ -292,10 +296,13 @@ function MenuBuilder({
   const totalDishes = event.sessions.reduce((a, s) => a + s.selectedDishCodes.length, 0);
 
   return (
-    <section className="bg-card border border-border rounded-xl card-lift overflow-hidden">
-      <div className="flex flex-wrap items-center gap-3 px-5 py-3 border-b border-border">
-        <h3 className="text-sm font-bold text-foreground">Menu</h3>
-        <span className="text-xs text-muted-foreground">
+    <section className="bg-card border border-border rounded-xl card-lift overflow-hidden animate-fade-in-up">
+      <div className="flex flex-wrap items-center gap-3 px-5 py-3.5 border-b border-border">
+        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <span className="w-1 h-4 rounded-full bg-brand" />
+          Menu
+        </h3>
+        <span className="text-xs text-muted-foreground font-medium">
           {totalDishes === 0 ? "Empty" : `${totalDishes} dishes`}
         </span>
         <div className="ml-auto inline-flex p-0.5 rounded-md bg-muted gap-0.5">
@@ -487,11 +494,11 @@ function SelectedDishesPanel({
   }
 
   return (
-    <section className="bg-card border border-border rounded-xl card-lift overflow-hidden">
-      <div className="flex items-center gap-2 px-5 py-3 border-b border-border">
+    <section className="bg-card border border-border rounded-xl card-lift overflow-hidden animate-fade-in-up">
+      <div className="flex items-center gap-2 px-5 py-3.5 border-b border-border">
         <ChefHat className="h-4 w-4 text-brand" />
         <h3 className="text-sm font-bold text-foreground">Selected Menu ({dishes.length})</h3>
-        <span className="text-xs text-muted-foreground ml-auto">{inr0(computed.sessions[0]?.foodCost ?? 0)} raw cost</span>
+        <span className="text-xs text-muted-foreground font-semibold ml-auto">{inr0(computed.sessions[0]?.foodCost ?? 0)} raw cost</span>
       </div>
       <div className="divide-y divide-border max-h-[360px] overflow-y-auto">
         {Object.entries(bySection).map(([section, items]) => (
@@ -557,23 +564,23 @@ function CostPreview({
   return (
     <>
       <section
-        className="rounded-2xl px-6 py-5 text-white shadow-lg flex items-center justify-between gap-6 flex-wrap"
-        style={{ background: "linear-gradient(135deg, #fbbf24 0%, #d97706 45%, #7c2d12 110%)" }}
+        className="rounded-2xl px-7 py-6 text-white shadow-xl flex items-center justify-between gap-6 flex-wrap shimmer"
+        style={{ background: "linear-gradient(135deg, #fbbf24 0%, #d97706 40%, #92400e 80%, #7c2d12 110%)" }}
       >
         <div>
-          <div className="text-[10px] uppercase tracking-[0.2em] text-white/75 font-semibold">
+          <div className="text-[10px] uppercase tracking-[0.25em] text-white/65 font-bold">
             Cost / Plate
           </div>
-          <div className="font-mono font-bold text-4xl mt-0.5 leading-none">{inr0(costPerPlate)}</div>
+          <div className="font-mono font-bold text-4xl mt-1 leading-none drop-shadow-sm">{inr0(costPerPlate)}</div>
         </div>
         <div className="text-right">
-          <div className="text-[10px] uppercase tracking-[0.2em] text-white/75 font-semibold">
+          <div className="text-[10px] uppercase tracking-[0.25em] text-white/65 font-bold">
             Sell / Plate
           </div>
-          <div className="font-mono font-bold text-4xl mt-0.5 leading-none">{inr0(sellPerPlate)}</div>
+          <div className="font-mono font-bold text-4xl mt-1 leading-none drop-shadow-sm">{inr0(sellPerPlate)}</div>
           <div
-            className={`inline-flex items-center mt-2 px-2.5 py-1 rounded-full text-[11px] font-bold ${
-              isProfit ? "bg-white/22" : "bg-red-500/55"
+            className={`inline-flex items-center mt-3 px-3 py-1.5 rounded-full text-[11px] font-bold backdrop-blur-sm ${
+              isProfit ? "bg-white/20 ring-1 ring-white/15" : "bg-red-500/50 ring-1 ring-red-400/30"
             }`}
           >
             {isProfit ? "+" : ""}
@@ -583,7 +590,10 @@ function CostPreview({
       </section>
 
       <section className="bg-card border border-border rounded-xl card-lift p-5">
-        <h3 className="text-sm font-bold text-foreground mb-4">Cost Components</h3>
+        <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
+          <span className="w-1 h-4 rounded-full bg-brand" />
+          Cost Components
+        </h3>
         <Row label="Raw Food Cost" value={inr0(computed.ledger.raw)} />
         <Row label={`Labor (${event.ledger.labor}%)`} value={inr0(computed.ledger.labor)} />
         <Row label={`Logistics (${event.ledger.logistics}%)`} value={inr0(computed.ledger.logistics)} />

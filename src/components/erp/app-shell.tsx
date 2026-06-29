@@ -72,11 +72,11 @@ export function AppShell({
       <aside
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
-        className="fixed inset-y-0 left-0 z-40 flex flex-col overflow-hidden py-2"
+        className="fixed inset-y-0 left-0 z-40 flex flex-col overflow-hidden"
         style={{
           width: open ? EXPANDED_W : COLLAPSED_W,
           transition: "width 500ms cubic-bezier(0.32, 0.72, 0, 1)",
-          backgroundColor: "var(--header)",
+          background: "linear-gradient(180deg, var(--header) 0%, color-mix(in oklab, var(--header) 92%, black) 100%)",
           color: "var(--header-foreground)",
           borderRight: "1px solid var(--header-border)",
         }}
@@ -87,8 +87,8 @@ export function AppShell({
           className="cursor-pointer hover:opacity-80 flex items-center justify-center shrink-0 overflow-hidden relative"
           title="The Steam Engine"
           style={{
-            height: open ? 96 : 40,
-            marginBottom: open ? 8 : 4,
+            height: open ? 100 : 44,
+            marginBottom: open ? 4 : 2,
             transition: "height 500ms cubic-bezier(0.32, 0.72, 0, 1), margin-bottom 500ms cubic-bezier(0.32, 0.72, 0, 1)",
           }}
         >
@@ -119,8 +119,15 @@ export function AppShell({
           />
         </button>
 
+        {/* Gold divider */}
+        <div className="mx-3 mb-2" style={{
+          height: 1,
+          background: "linear-gradient(90deg, transparent, var(--primary) 50%, transparent)",
+          opacity: 0.25,
+        }} />
+
         {/* Nav */}
-        <nav className="flex-1 flex flex-col gap-1 px-2">
+        <nav className="flex-1 flex flex-col gap-0.5 px-2">
           {NAV.map((item) => {
             const Icon = item.icon;
             const on = item.match(pathname);
@@ -128,39 +135,52 @@ export function AppShell({
               <button
                 key={item.id}
                 onClick={() => router.push(item.href)}
-                className={`relative flex items-center gap-3 rounded-lg cursor-pointer overflow-hidden ${
-                  on ? activeColor : "hover:bg-white/8 text-white/60 hover:text-white"
+                className={`relative flex items-center gap-3 rounded-lg cursor-pointer overflow-hidden group ${
+                  on ? activeColor : "hover:bg-white/8 text-white/50 hover:text-white/90"
                 }`}
                 style={{
-                  height: 36,
+                  height: 38,
                   paddingLeft: open ? 12 : 0,
                   justifyContent: open ? "flex-start" : "center",
                   transition: "padding-left 500ms cubic-bezier(0.32, 0.72, 0, 1), background-color 200ms ease, color 200ms ease",
                 }}
                 title={open ? undefined : item.label}
               >
-                <Icon className="h-[16px] w-[16px] shrink-0" />
+                <Icon className={`h-[16px] w-[16px] shrink-0 transition-transform duration-200 ${on ? "" : "group-hover:scale-110"}`} />
                 <span
-                  className="text-sm font-medium whitespace-nowrap text-white/60"
+                  className={`text-sm font-medium whitespace-nowrap ${on ? "text-white" : "text-white/50 group-hover:text-white/90"}`}
                   style={{
                     opacity: open ? 1 : 0,
                     transform: open ? "translateX(0)" : "translateX(-8px)",
-                    transition: "opacity 350ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1)",
+                    transition: "opacity 350ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1), color 200ms ease",
                     transitionDelay: open ? "150ms" : "0ms",
                   }}
                 >
                   {item.label}
                 </span>
+                {on && (
+                  <span
+                    className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] rounded-r-full bg-white"
+                    style={{ height: 18 }}
+                  />
+                )}
               </button>
             );
           })}
         </nav>
 
+        {/* Gold divider */}
+        <div className="mx-3 mt-2 mb-1" style={{
+          height: 1,
+          background: "linear-gradient(90deg, transparent, var(--primary) 50%, transparent)",
+          opacity: 0.15,
+        }} />
+
         {/* Bottom */}
-        <div className="flex flex-col gap-1 px-2 mt-auto">
+        <div className="flex flex-col gap-0.5 px-2 pb-2">
           <button
             onClick={toggle}
-            className="flex items-center gap-3 rounded-lg cursor-pointer overflow-hidden hover:bg-white/10 text-white/60 hover:text-white"
+            className="flex items-center gap-3 rounded-lg cursor-pointer overflow-hidden hover:bg-white/10 text-white/50 hover:text-white/90 group"
             style={{
               height: 34,
               paddingLeft: open ? 12 : 0,
@@ -169,9 +189,9 @@ export function AppShell({
             }}
             title={open ? undefined : "Toggle theme"}
           >
-            {theme === "dark" ? <Sun className="h-[16px] w-[16px] shrink-0" /> : <Moon className="h-[16px] w-[16px] shrink-0" />}
+            {theme === "dark" ? <Sun className="h-[16px] w-[16px] shrink-0 group-hover:scale-110 transition-transform" /> : <Moon className="h-[16px] w-[16px] shrink-0 group-hover:scale-110 transition-transform" />}
             <span
-              className="text-xs font-medium whitespace-nowrap text-white/60"
+              className="text-xs font-medium whitespace-nowrap text-white/50 group-hover:text-white/90"
               style={{
                 opacity: open ? 1 : 0,
                 transform: open ? "translateX(0)" : "translateX(-8px)",
@@ -187,7 +207,7 @@ export function AppShell({
               clearUser();
               router.replace("/");
             }}
-            className="flex items-center gap-3 rounded-lg hover:bg-destructive/30 cursor-pointer overflow-hidden text-white/60 hover:text-white"
+            className="flex items-center gap-3 rounded-lg hover:bg-red-500/20 cursor-pointer overflow-hidden text-white/50 hover:text-red-300 group"
             style={{
               height: 34,
               paddingLeft: open ? 12 : 0,
@@ -196,9 +216,9 @@ export function AppShell({
             }}
             title={open ? undefined : "Sign out"}
           >
-            <LogOut className="h-[16px] w-[16px] shrink-0" />
+            <LogOut className="h-[16px] w-[16px] shrink-0 group-hover:scale-110 transition-transform" />
             <span
-              className="text-xs font-medium whitespace-nowrap text-white/60"
+              className="text-xs font-medium whitespace-nowrap text-white/50 group-hover:text-red-300"
               style={{
                 opacity: open ? 1 : 0,
                 transform: open ? "translateX(0)" : "translateX(-8px)",
@@ -211,7 +231,7 @@ export function AppShell({
           </button>
 
           <div
-            className="flex items-center gap-3 mt-1 overflow-hidden"
+            className="flex items-center gap-3 mt-1.5 overflow-hidden"
             style={{
               paddingLeft: open ? 4 : 0,
               justifyContent: open ? "flex-start" : "center",
@@ -219,8 +239,8 @@ export function AppShell({
             }}
           >
             <div
-              className="w-7 h-7 rounded-full grid place-items-center font-bold text-[9px] uppercase shadow-md shrink-0"
-              style={{ backgroundColor: deptCfg.accent, color: "#1a1208" }}
+              className="w-7 h-7 rounded-full grid place-items-center font-bold text-[9px] uppercase shrink-0 ring-2 ring-white/15"
+              style={{ backgroundColor: deptCfg.accent, color: "#1a1208", boxShadow: `0 0 8px ${deptCfg.accent}44` }}
               title={`${user.full_name} · ${deptCfg.label}`}
             >
               {user.full_name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
@@ -235,8 +255,8 @@ export function AppShell({
                 pointerEvents: open ? "auto" : "none",
               }}
             >
-              <div className="text-xs font-semibold text-white/80 truncate">{user.full_name}</div>
-              <div className="text-[10px] text-white/50 truncate">{deptCfg.label}</div>
+              <div className="text-xs font-semibold text-white/85 truncate">{user.full_name}</div>
+              <div className="text-[10px] text-white/45 truncate">{deptCfg.label}</div>
             </div>
           </div>
         </div>
@@ -261,23 +281,27 @@ export function AppHeader({
 }) {
   return (
     <header
-      className="sticky top-0 z-30 border-b backdrop-blur-md"
-      style={{
-        backgroundColor: "color-mix(in oklab, var(--card) 90%, transparent)",
-        borderColor: "var(--border)",
-      }}
+      className="sticky top-0 z-30 glass-heavy"
+      style={{ borderBottom: "1px solid var(--border)" }}
     >
       <div className="px-7 py-4 flex items-center justify-between gap-4">
         <div className="min-w-0">
           <h1 className="font-heading font-bold text-2xl text-foreground leading-tight truncate">{title}</h1>
           {subtitle && (
-            <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mt-0.5 font-semibold">
+            <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground mt-0.5 font-semibold">
               {subtitle}
             </div>
           )}
         </div>
-        {right && <div className="flex items-center gap-2">{right}</div>}
+        {right && <div className="flex items-center gap-2.5">{right}</div>}
       </div>
+      {/* Gold accent line */}
+      <div style={{
+        height: 1,
+        background: "linear-gradient(90deg, transparent, var(--primary) 30%, var(--primary) 70%, transparent)",
+        opacity: 0.18,
+        marginTop: -1,
+      }} />
     </header>
   );
 }

@@ -169,18 +169,133 @@
   h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 700; }
 }
 
-/* Subtle premium card lift */
+/* ── Premium utilities ── */
 @layer utilities {
   .card-lift {
-    box-shadow: 0 1px 2px rgb(74 52 34 / 0.04), 0 4px 12px rgb(74 52 34 / 0.06);
+    box-shadow:
+      0 1px 2px rgb(74 52 34 / 0.03),
+      0 4px 12px rgb(74 52 34 / 0.05),
+      0 12px 32px rgb(74 52 34 / 0.04);
   }
   .dark .card-lift {
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.4);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.25),
+      0 4px 12px rgb(0 0 0 / 0.35),
+      0 16px 40px rgb(0 0 0 / 0.2);
   }
+
+  .card-lift-lg {
+    box-shadow:
+      0 1px 3px rgb(74 52 34 / 0.04),
+      0 6px 20px rgb(74 52 34 / 0.06),
+      0 20px 48px rgb(74 52 34 / 0.05);
+  }
+  .dark .card-lift-lg {
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 0.3),
+      0 8px 24px rgb(0 0 0 / 0.4),
+      0 24px 56px rgb(0 0 0 / 0.25);
+  }
+
   .text-brand-gradient {
-    background: linear-gradient(135deg, #EF9700 0%, #F1B53D 100%);
+    background: linear-gradient(135deg, #EF9700 0%, #F1B53D 50%, #EF9700 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
+
+  .border-gradient-gold {
+    border-image: linear-gradient(90deg, transparent, var(--primary) 50%, transparent) 1;
+  }
+
+  .glow-brand {
+    box-shadow: 0 0 12px rgb(239 151 0 / 0.3), 0 0 4px rgb(239 151 0 / 0.2);
+  }
+  .dark .glow-brand {
+    box-shadow: 0 0 16px rgb(241 181 61 / 0.25), 0 0 6px rgb(241 181 61 / 0.15);
+  }
+
+  .glass {
+    background: color-mix(in oklab, var(--card) 80%, transparent);
+    backdrop-filter: blur(16px) saturate(1.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  }
+
+  .glass-heavy {
+    background: color-mix(in oklab, var(--card) 90%, transparent);
+    backdrop-filter: blur(24px) saturate(1.8);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  }
+
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 25%,
+      rgb(255 255 255 / 0.06) 50%,
+      transparent 75%
+    );
+    animation: shimmer-slide 3s ease-in-out infinite;
+  }
+  .dark .shimmer::after {
+    background: linear-gradient(
+      110deg,
+      transparent 25%,
+      rgb(255 255 255 / 0.03) 50%,
+      transparent 75%
+    );
+  }
 }
+
+@keyframes shimmer-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.animate-fade-in-up { animation: fade-in-up 0.4s ease-out both; }
+.animate-fade-in { animation: fade-in 0.3s ease-out both; }
+.animate-scale-in { animation: scale-in 0.3s ease-out both; }
+.animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
+
+/* Staggered children animations */
+.stagger-children > * { animation: fade-in-up 0.35s ease-out both; }
+.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 60ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 120ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 180ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 240ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 300ms; }
+
+/* Premium scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--muted-foreground); border-radius: 99px; opacity: 0.4; }
+::-webkit-scrollbar-thumb:hover { opacity: 0.7; }
+.dark ::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.15); }
+.dark ::-webkit-scrollbar-thumb:hover { background: rgb(255 255 255 / 0.25); }

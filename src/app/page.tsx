@@ -86,19 +86,19 @@ export default function LoginPage() {
 
       <button
         onClick={toggle}
-        className="absolute top-5 right-5 p-2.5 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 backdrop-blur-md transition-colors cursor-pointer z-20"
+        className="absolute top-5 right-5 p-2.5 rounded-xl border border-white/15 bg-white/8 hover:bg-white/15 backdrop-blur-md transition-all duration-300 cursor-pointer z-20 group"
         aria-label="Toggle theme"
       >
         {theme === "dark" ? (
-          <Sun className="h-4 w-4 text-white" />
+          <Sun className="h-4 w-4 text-white/80 group-hover:text-white group-hover:rotate-45 transition-all duration-300" />
         ) : (
-          <Moon className="h-4 w-4 text-white" />
+          <Moon className="h-4 w-4 text-white/80 group-hover:text-white group-hover:-rotate-12 transition-all duration-300" />
         )}
       </button>
 
-      <div className="w-full max-w-[420px] px-5 relative z-10">
+      <div className="w-full max-w-[420px] px-5 relative z-10 animate-fade-in-up">
         {/* Brand logo — white version on dark bg, transparent background */}
-        <div className="flex justify-center mb-8 drop-shadow-2xl">
+        <div className="flex justify-center mb-10 drop-shadow-2xl">
           <Image
             src="/tse-logo-white.png"
             alt="The Steam Engine Catering"
@@ -110,38 +110,43 @@ export default function LoginPage() {
         </div>
 
         {/* Frosted-glass form card */}
-        <div className="bg-card/85 dark:bg-card/75 border border-white/15 rounded-2xl p-8 backdrop-blur-xl shadow-2xl">
-          <div className="text-center mb-7">
-            <h2 className="font-heading font-bold text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
+        <div className="bg-card/80 dark:bg-card/65 border border-white/12 rounded-2xl p-8 backdrop-blur-2xl shadow-[0_8px_40px_rgba(0,0,0,0.4),0_2px_8px_rgba(0,0,0,0.2)]">
+          {/* Gold accent line at top */}
+          <div className="absolute top-0 left-8 right-8 h-px" style={{
+            background: "linear-gradient(90deg, transparent, rgba(239,151,0,0.5) 50%, transparent)",
+          }} />
+
+          <div className="text-center mb-8">
+            <h2 className="font-heading font-bold text-[11px] uppercase tracking-[0.35em] text-muted-foreground">
               Welcome Back
             </h2>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {serverError && (
-              <div className="flex items-center gap-2 bg-destructive/10 border border-destructive/20 text-destructive rounded-lg px-3 py-2.5 text-sm">
+              <div className="flex items-center gap-2.5 bg-destructive/10 border border-destructive/20 text-destructive rounded-xl px-4 py-3 text-sm animate-scale-in">
                 <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>{serverError}</span>
+                <span className="font-medium">{serverError}</span>
               </div>
             )}
 
             <div className="space-y-2">
-              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.15em]">
                 Username
               </Label>
               <Input
                 {...register("username")}
                 placeholder="Enter your username"
-                className="h-11"
+                className="h-12 rounded-xl bg-background/50 border-border/60 focus:border-brand focus:ring-brand/25 transition-all duration-200"
                 autoFocus
               />
               {errors.username && (
-                <p className="text-destructive text-xs">{errors.username.message}</p>
+                <p className="text-destructive text-xs font-medium animate-fade-in">{errors.username.message}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.15em]">
                 Password
               </Label>
               <div className="relative">
@@ -149,25 +154,25 @@ export default function LoginPage() {
                   {...register("password")}
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
-                  className="h-11 pr-10"
+                  className="h-12 pr-11 rounded-xl bg-background/50 border-border/60 focus:border-brand focus:ring-brand/25 transition-all duration-200"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
               {errors.password && (
-                <p className="text-destructive text-xs">{errors.password.message}</p>
+                <p className="text-destructive text-xs font-medium animate-fade-in">{errors.password.message}</p>
               )}
             </div>
 
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-11 bg-brand text-white font-semibold hover:bg-brand-dark transition-colors cursor-pointer shadow-md shadow-brand/20"
+              className="w-full h-12 bg-brand text-white font-bold hover:bg-brand-dark transition-all duration-300 cursor-pointer shadow-lg shadow-brand/30 hover:shadow-brand/50 hover:-translate-y-0.5 rounded-xl text-sm tracking-wide"
             >
               {isSubmitting ? (
                 <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -178,7 +183,7 @@ export default function LoginPage() {
           </form>
         </div>
 
-        <p className="text-center mt-8 text-xs text-white/70 drop-shadow">
+        <p className="text-center mt-10 text-[11px] text-white/50 drop-shadow tracking-wider uppercase font-medium">
           &copy; 2026 The Steam Engine Catering
         </p>
       </div>

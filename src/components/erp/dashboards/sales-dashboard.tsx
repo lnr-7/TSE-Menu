@@ -48,7 +48,7 @@ export function SalesDashboard({ user }: { user: StaffUser }) {
             <HamburgerButton onClick={() => setStatsOpen(true)} label="Open stats" />
             <button
               onClick={() => router.push("/event/new")}
-              className="inline-flex items-center gap-2 bg-brand text-white hover:bg-brand-dark transition-colors px-3.5 py-2 rounded-lg shadow-md shadow-brand/20 text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center gap-2 bg-brand text-white hover:bg-brand-dark transition-all duration-300 px-4 py-2.5 rounded-lg shadow-lg shadow-brand/25 hover:shadow-brand/40 hover:-translate-y-0.5 text-sm font-bold cursor-pointer"
             >
               <Plus className="h-4 w-4" /> New Quote
             </button>

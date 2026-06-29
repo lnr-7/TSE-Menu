@@ -120,7 +120,7 @@ export default function EventsPage() {
             {user.department === "sales" && (
               <button
                 onClick={() => router.push("/event/new")}
-                className="inline-flex items-center gap-2 bg-brand text-white hover:bg-brand-dark transition-colors px-3.5 py-2 rounded-lg shadow-md shadow-brand/20 text-sm font-semibold cursor-pointer"
+                className="inline-flex items-center gap-2 bg-brand text-white hover:bg-brand-dark transition-all duration-300 px-4 py-2.5 rounded-lg shadow-lg shadow-brand/25 hover:shadow-brand/40 hover:-translate-y-0.5 text-sm font-bold cursor-pointer"
               >
                 <Plus className="h-4 w-4" /> New Event
               </button>
@@ -129,7 +129,7 @@ export default function EventsPage() {
         }
       />
 
-      <main className="flex-1 px-7 py-7 space-y-5 overflow-x-hidden">
+      <main className="flex-1 px-7 py-7 space-y-5 overflow-x-hidden animate-fade-in-up">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="inline-flex p-0.5 rounded-md bg-muted gap-0.5">
             <button
@@ -407,7 +407,7 @@ function FilterDrawer({
       />
       {/* drawer */}
       <aside
-        className={`fixed top-0 right-0 h-screen w-[320px] bg-card border-l border-border shadow-2xl z-50 flex flex-col transition-transform duration-300 ${
+        className={`fixed top-0 right-0 h-screen w-[340px] glass-heavy border-l border-border z-50 flex flex-col transition-transform duration-300 ease-out ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
         role="dialog"
@@ -417,7 +417,7 @@ function FilterDrawer({
           <h3 className="font-heading font-bold text-lg text-foreground flex-1">Filters</h3>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-200 cursor-pointer hover:rotate-90"
             aria-label="Close"
           >
             <X className="h-4 w-4" />

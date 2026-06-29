@@ -52,8 +52,8 @@ export function EventTabs({ event, computed, userDepartment, defaultTabId, onUpd
 
   return (
     <>
-      <div className="border-b border-border bg-card">
-        <div className="px-7 flex gap-1 overflow-x-auto">
+      <div className="border-b border-border bg-card/80 backdrop-blur-md">
+        <div className="px-7 flex gap-0.5 overflow-x-auto">
           {visibleTabs.map((t) => {
             const Icon = t.icon;
             const on = activeId === t.id;
@@ -61,13 +61,13 @@ export function EventTabs({ event, computed, userDepartment, defaultTabId, onUpd
               <button
                 key={t.id}
                 onClick={() => setActiveId(t.id)}
-                className={`relative inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                className={`relative inline-flex items-center gap-2 px-5 py-3.5 text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                   on ? "text-brand" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Icon className="h-4 w-4" /> {t.label}
+                <Icon className={`h-4 w-4 transition-transform duration-200 ${on ? "scale-110" : ""}`} /> {t.label}
                 {on && (
-                  <span className="absolute left-3 right-3 -bottom-px h-[3px] rounded-t bg-brand" />
+                  <span className="absolute left-4 right-4 -bottom-px h-[3px] rounded-t-full bg-brand shadow-[0_0_8px_rgba(239,151,0,0.4)]" />
                 )}
               </button>
             );
@@ -77,13 +77,15 @@ export function EventTabs({ event, computed, userDepartment, defaultTabId, onUpd
 
       <main className="flex-1 w-full px-7 py-8">
         {visibleTabs.length === 0 && (
-          <div className="bg-card border border-dashed border-border rounded-xl px-6 py-12 text-center text-sm text-muted-foreground">
+          <div className="bg-card border border-dashed border-border rounded-xl px-6 py-12 text-center text-sm text-muted-foreground animate-fade-in">
             No tabs available for your role.
           </div>
         )}
-        {activeId === "sales" && <SalesTab event={event} computed={computed} onUpdate={onUpdate} />}
-        {activeId === "prod" && <ProductionTab event={event} computed={computed} onUpdate={onUpdate} />}
-        {activeId === "stores" && <StoresTab event={event} computed={computed} onUpdate={onUpdate} />}
+        <div className="animate-fade-in-up">
+          {activeId === "sales" && <SalesTab event={event} computed={computed} onUpdate={onUpdate} />}
+          {activeId === "prod" && <ProductionTab event={event} computed={computed} onUpdate={onUpdate} />}
+          {activeId === "stores" && <StoresTab event={event} computed={computed} onUpdate={onUpdate} />}
+        </div>
       </main>
     </>
   );

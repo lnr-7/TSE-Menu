@@ -24,6 +24,17 @@ export function Kpi({
             ? "text-amber-600 dark:text-amber-400"
             : "text-foreground";
 
+  const toneBg =
+    tone === "brand"
+      ? "bg-brand/8"
+      : tone === "green"
+        ? "bg-emerald-500/8"
+        : tone === "red"
+          ? "bg-red-500/8"
+          : tone === "amber"
+            ? "bg-amber-500/8"
+            : "bg-foreground/5";
+
   const spotlight =
     tone === "brand"
       ? "rgba(239, 151, 0, 0.22)"
@@ -38,15 +49,17 @@ export function Kpi({
   return (
     <SpotlightCard
       spotlightColor={spotlight}
-      className="bg-card border border-border rounded-xl p-4 hover:border-foreground/20 transition-colors"
+      className="bg-card border border-border rounded-xl p-4 hover:border-foreground/20 transition-all duration-300 card-lift group"
     >
-      <div className="flex items-center justify-between gap-3 mb-2">
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <div className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-semibold">
           {label}
         </div>
-        <Icon className={`h-3.5 w-3.5 ${toneColor} opacity-60`} />
+        <div className={`w-7 h-7 rounded-lg ${toneBg} grid place-items-center group-hover:scale-110 transition-transform duration-300`}>
+          <Icon className={`h-3.5 w-3.5 ${toneColor}`} />
+        </div>
       </div>
-      <div className={`text-2xl font-bold font-mono leading-none ${toneColor}`}>{value}</div>
+      <div className={`text-2xl font-bold font-mono leading-none tracking-tight ${toneColor}`}>{value}</div>
     </SpotlightCard>
   );
 }

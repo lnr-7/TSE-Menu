@@ -8,11 +8,11 @@ export function DashboardPanel({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-card border border-border rounded-xl card-lift overflow-hidden">
-      <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-muted/30">
-        <h3 className="text-sm font-semibold text-foreground tracking-tight">{title}</h3>
+    <div className="bg-card border border-border rounded-xl card-lift overflow-hidden animate-fade-in-up">
+      <div className="px-5 py-3.5 border-b border-border flex items-center justify-between bg-muted/20">
+        <h3 className="text-sm font-bold text-foreground tracking-tight">{title}</h3>
         {badge && (
-          <span className="text-[10px] font-semibold text-brand uppercase tracking-widest bg-brand/10 px-2 py-1 rounded-full">
+          <span className="text-[10px] font-bold text-brand uppercase tracking-[0.15em] bg-brand/10 px-2.5 py-1 rounded-full ring-1 ring-brand/15">
             {badge}
           </span>
         )}
@@ -111,14 +111,14 @@ export function StatusTag({
   variant: "active" | "pending" | "urgent" | "done";
 }) {
   const styles = {
-    active: "bg-brand/12 text-brand ring-brand/20",
+    active: "bg-brand/12 text-brand ring-brand/25 shadow-sm shadow-brand/10",
     pending: "bg-muted text-muted-foreground ring-border",
-    urgent: "bg-destructive/12 text-destructive ring-destructive/20",
-    done: "bg-muted text-foreground/60 ring-border",
+    urgent: "bg-destructive/12 text-destructive ring-destructive/25 shadow-sm shadow-destructive/10",
+    done: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 ring-emerald-500/20",
   };
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide ring-1 ${styles[variant]}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide ring-1 ${styles[variant]}`}
     >
       {children}
     </span>
@@ -133,11 +133,11 @@ export function QuickAction({
   label: string;
 }) {
   return (
-    <button className="group flex flex-col items-center gap-2.5 p-5 rounded-xl bg-card border border-border hover:border-brand/40 hover:bg-brand/5 hover:-translate-y-0.5 transition-all cursor-pointer card-lift">
-      <div className="w-10 h-10 rounded-lg bg-brand/10 ring-1 ring-brand/15 flex items-center justify-center group-hover:bg-brand/15 group-hover:ring-brand/30 transition-all">
+    <button className="group flex flex-col items-center gap-2.5 p-5 rounded-xl bg-card border border-border hover:border-brand/40 hover:bg-brand/5 hover:-translate-y-1 transition-all duration-300 cursor-pointer card-lift">
+      <div className="w-10 h-10 rounded-lg bg-brand/10 ring-1 ring-brand/15 flex items-center justify-center group-hover:bg-brand/18 group-hover:ring-brand/35 group-hover:scale-110 transition-all duration-300">
         <Icon className="h-5 w-5 text-brand" />
       </div>
-      <span className="text-xs font-semibold text-foreground">{label}</span>
+      <span className="text-xs font-bold text-foreground">{label}</span>
     </button>
   );
 }
