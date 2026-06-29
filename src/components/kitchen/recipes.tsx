@@ -6,12 +6,12 @@ import { supabase } from "@/lib/supabase";
 import { Input } from "@/components/ui/input";
 
 interface Recipe {
-  id: number;
-  item_name: string;
-  menu_code: string;
-  menu_category: string | null;
-  total_yield_kg: number | null;
-  total_cost_100pax: number | null;
+  recipe_id: number;
+  recipe_name: string;
+  menu_item_code: string;
+  recipe_category: string | null;
+  recipe_yield_kg: number | null;
+  recipe_cost_100pax: number | null;
 }
 
 export function KitchenRecipes() {
@@ -24,9 +24,9 @@ export function KitchenRecipes() {
     (async () => {
       const { data } = await supabase
         .from("recipes")
-        .select("id, item_name, menu_code, menu_category, total_yield_kg, total_cost_100pax")
-        .order("menu_category")
-        .order("item_name");
+        .select("recipe_id, recipe_name, menu_item_code, recipe_category, recipe_yield_kg, recipe_cost_100pax")
+        .order("recipe_category")
+        .order("recipe_name");
       setRows((data ?? []) as Recipe[]);
       setLoading(false);
     })();
@@ -35,7 +35,7 @@ export function KitchenRecipes() {
   const grouped = useMemo(() => {
     const m = new Map<string, Recipe[]>();
     for (const r of rows) {
-      const k = r.menu_category ?? "Uncategorized";
+      const k = r.recipe_category ?? "Uncategorized";
       if (!m.has(k)) m.set(k, []);
       m.get(k)!.push(r);
     }
@@ -45,11 +45,11 @@ export function KitchenRecipes() {
   const filtered = useMemo(() => {
     const s = q.toLowerCase().trim();
     return rows.filter((r) => {
-      if (activeCat && (r.menu_category ?? "Uncategorized") !== activeCat) return false;
+      if (activeCat && (r.recipe_category ?? "Uncategorized") !== activeCat) return false;
       if (!s) return true;
       return (
-        r.item_name?.toLowerCase().includes(s) ||
-        r.menu_code?.toLowerCase().includes(s)
+        r.recipe_name?.toLowerCase().includes(s) ||
+        r.menu_item_code?.toLowerCase().includes(s)
       );
     });
   }, [rows, q, activeCat]);
@@ -117,20 +117,20 @@ export function KitchenRecipes() {
             </thead>
             <tbody>
               {filtered.map((r) => (
-                <tr key={r.id} className="border-t border-border hover:bg-brand/5 transition-colors">
+                <tr key={r.recipe_id} className="border-t border-border hover:bg-brand/5 transition-colors">
                   <td className="px-4 py-2.5">
                     <code className="text-[10px] bg-brand/10 text-brand px-1.5 py-0.5 rounded font-mono">
-                      {r.menu_code}
+                      {r.menu_item_code}
                     </code>
                   </td>
-                  <td className="px-4 py-2.5 font-medium text-foreground">{r.item_name}</td>
-                  <td className="px-4 py-2.5 text-foreground/70">{r.menu_category ?? "—"}</td>
+                  <td className="px-4 py-2.5 font-medium text-foreground">{r.recipe_name}</td>
+                  <td className="px-4 py-2.5 text-foreground/70">{r.recipe_category ?? "—"}</td>
                   <td className="px-4 py-2.5 text-right font-mono text-foreground/80">
-                    {r.total_yield_kg ? `${r.total_yield_kg} kg` : "—"}
+                    {r.recipe_yield_kg ? `${r.recipe_yield_kg} kg` : "—"}
                   </td>
                   <td className="px-4 py-2.5 text-right font-mono text-foreground/80">
-                    {r.total_cost_100pax
-                      ? `₹${Math.round(Number(r.total_cost_100pax)).toLocaleString("en-IN")}`
+                    {r.recipe_cost_100pax
+                      ? `₹${Math.round(Number(r.recipe_cost_100pax)).toLocaleString("en-IN")}`
                       : "—"}
                   </td>
                 </tr>
