@@ -32,11 +32,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const show = (toast: Omit<Toast, "id">) => {
     const id = `toast-${++idCounter}`;
-    const fullToast: Toast = { ...toast, id, duration: toast.duration ?? 4000 };
+    const duration = toast.duration ?? 4000;
+    const fullToast: Toast = { ...toast, id, duration };
     setToasts((prev) => [...prev, fullToast]);
 
-    if (fullToast.duration > 0) {
-      setTimeout(() => dismiss(id), fullToast.duration);
+    if (duration > 0) {
+      setTimeout(() => dismiss(id), duration);
     }
     return id;
   };
