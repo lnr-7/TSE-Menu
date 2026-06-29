@@ -13,7 +13,7 @@ export default function SettingsPage() {
   const router = useRouter();
   const { theme, toggle } = useTheme();
   const [user, setUserState] = useState<StaffUser | null>(null);
-  const [form, setForm] = useState<AppSettings>({ openWeatherKey: "", defaultCity: "Hyderabad,IN" });
+  const [form, setForm] = useState<AppSettings>({ defaultCity: "Hyderabad,IN" });
   const [savedAt, setSavedAt] = useState<string | null>(null);
 
   useEffect(() => {
