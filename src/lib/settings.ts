@@ -3,12 +3,10 @@
 const KEY = "tse_erp_settings_v1";
 
 export interface AppSettings {
-  openWeatherKey: string;
   defaultCity: string;
 }
 
 const DEFAULTS: AppSettings = {
-  openWeatherKey: "",
   defaultCity: "Hyderabad,IN",
 };
 
