@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { Cloud, CloudRain, Sun, CloudSnow, CloudLightning, CloudDrizzle, CloudFog, KeyRound } from "lucide-react";
+import { Cloud, CloudRain, Sun, CloudSnow, CloudLightning, CloudDrizzle, CloudFog } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { getSettings } from "@/lib/settings";
 import { fetchEventWeather, type WeatherSnapshot } from "@/lib/weather";
@@ -32,22 +31,17 @@ export function WeatherChip({ date, venue }: Props) {
     let cancelled = false;
     async function run() {
       const settings = getSettings();
-      if (!settings.openWeatherKey) {
-        setErr("no_key");
-        return;
-      }
       if (!date) return;
       setLoading(true);
       setErr(null);
       // Prefer the venue's first comma-segment as city; fall back to default
       const cityGuess = venue?.split(",")[0]?.trim();
       const city = cityGuess && cityGuess.length > 2 ? cityGuess : settings.defaultCity;
-      const res = await fetchEventWeather({ apiKey: settings.openWeatherKey, city, targetDate: date });
+      if (!city) return; // no city to query
+      const res = await fetchEventWeather({ city });
       if (cancelled) return;
       if (res.snapshot) {
         setSnap(res.snapshot);
-      } else if (res.error === "out_of_range") {
-        setErr("out_of_range");
       } else {
         setErr("other");
       }
@@ -59,25 +53,6 @@ export function WeatherChip({ date, venue }: Props) {
     };
   }, [date, venue]);
 
-  if (err === "no_key") {
-    return (
-      <Link
-        href="/settings"
-        className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted text-[10px] uppercase tracking-wider font-bold text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
-        title="Add an OpenWeatherMap API key in Settings"
-      >
-        <KeyRound className="h-3 w-3" /> Weather
-      </Link>
-    );
-  }
-
-  if (err === "out_of_range") {
-    return (
-      <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted text-[10px] uppercase tracking-wider font-bold text-muted-foreground">
-        <Cloud className="h-3 w-3" /> Forecast n/a
-      </span>
-    );
-  }
 
   if (loading || (!snap && err !== "other")) {
     return (
