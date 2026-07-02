@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { LayoutDashboard, CalendarRange, BookOpen, Sun, Moon, LogOut, Settings } from "lucide-react";
+import { LayoutDashboard, CalendarRange, BookOpen, Sun, Moon, LogOut, Settings, Pin, PinOff } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Image from "next/image";
 import { useTheme } from "@/lib/theme";
@@ -50,7 +50,27 @@ const NAV: NavItem[] = [
 ];
 
 const COLLAPSED_W = 44;
-const EXPANDED_W = 200;
+const EXPANDED_W = 188;
+const ICON_COL = 44;
+const LABEL_W = 132;
+const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+const PIN_KEY = "tse_sidebar_pinned";
+
+function NavLabel({ open, children, className = "" }: { open: boolean; children: React.ReactNode; className?: string }) {
+  return (
+    <span
+      className={`inline-block overflow-hidden whitespace-nowrap align-middle ${className}`}
+      style={{
+        width: open ? LABEL_W : 0,
+        opacity: open ? 1 : 0,
+        transition: `width 420ms ${EASE}, opacity 260ms ease`,
+        transitionDelay: open ? "80ms" : "0ms",
+      }}
+    >
+      {children}
+    </span>
+  );
+}
 
 export function AppShell({
   user,
@@ -63,67 +83,104 @@ export function AppShell({
   const pathname = usePathname();
   const { theme, toggle } = useTheme();
   const deptCfg = DEPARTMENT_CONFIG[user.department];
-  const [open, setOpen] = useState(false);
-  const activeColor = "bg-brand text-white shadow-md shadow-brand/30";
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setPinned(localStorage.getItem(PIN_KEY) === "1");
+  }, []);
+
+  const togglePin = () => {
+    setPinned((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") localStorage.setItem(PIN_KEY, next ? "1" : "0");
+      return next;
+    });
+  };
+
+  const open = pinned || hovered;
+  const accent = deptCfg.accent;
 
   return (
     <div className="min-h-screen bg-background">
       {/* Sidebar */}
       <aside
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
         className="fixed inset-y-0 left-0 z-40 flex flex-col overflow-hidden"
         style={{
           width: open ? EXPANDED_W : COLLAPSED_W,
-          transition: "width 500ms cubic-bezier(0.32, 0.72, 0, 1)",
+          transition: `width 420ms ${EASE}`,
           background: "linear-gradient(180deg, var(--header) 0%, color-mix(in oklab, var(--header) 92%, black) 100%)",
           color: "var(--header-foreground)",
           borderRight: "1px solid var(--header-border)",
         }}
       >
         {/* Logo — small icon when collapsed, full logo when expanded */}
-        <button
-          onClick={() => router.push("/dashboard")}
-          className="cursor-pointer hover:opacity-80 flex items-center justify-center shrink-0 overflow-hidden relative"
-          title="The Steam Engine"
-          style={{
-            height: open ? 100 : 44,
-            marginBottom: open ? 4 : 2,
-            transition: "height 500ms cubic-bezier(0.32, 0.72, 0, 1), margin-bottom 500ms cubic-bezier(0.32, 0.72, 0, 1)",
-          }}
-        >
-          <Image
-            src="/tse-icon.png"
-            alt="TSE"
-            width={22}
-            height={18}
-            className="object-contain absolute"
+        <div className="relative shrink-0 flex items-center" style={{ height: 44 }}>
+          <button
+            onClick={() => router.push("/dashboard")}
+            className="cursor-pointer hover:opacity-80 flex items-center justify-center shrink-0 overflow-hidden relative"
+            title="The Steam Engine"
+            style={{ width: ICON_COL, height: 44 }}
+          >
+            <Image
+              src="/tse-icon.png"
+              alt="TSE"
+              width={22}
+              height={18}
+              className="object-contain absolute"
+              style={{
+                opacity: open ? 0 : 0.7,
+                transition: "opacity 220ms ease",
+              }}
+            />
+          </button>
+          <button
+            onClick={() => router.push("/dashboard")}
+            className="cursor-pointer hover:opacity-85 flex items-center overflow-hidden relative"
+            title="The Steam Engine"
             style={{
-              opacity: open ? 0 : 0.7,
-              transition: "opacity 300ms ease",
+              width: open ? LABEL_W : 0,
+              height: 44,
+              transition: `width 420ms ${EASE}`,
             }}
-          />
-          <Image
-            src="/tse-logo.png"
-            alt="The Steam Engine"
-            width={110}
-            height={88}
-            className="object-contain drop-shadow-md absolute"
+          >
+            <Image
+              src="/tse-logo.png"
+              alt="The Steam Engine"
+              width={92}
+              height={40}
+              className="object-contain drop-shadow-md"
+              style={{
+                opacity: open ? 1 : 0,
+                transition: "opacity 280ms ease",
+                transitionDelay: open ? "100ms" : "0ms",
+              }}
+              priority
+            />
+          </button>
+          {/* Pin toggle — only reachable when expanded */}
+          <button
+            onClick={togglePin}
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-white/10 cursor-pointer text-white/35 hover:text-white/80 transition-all duration-200"
             style={{
               opacity: open ? 1 : 0,
-              transform: open ? "scale(1)" : "scale(0.85)",
-              transition: "opacity 400ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1)",
+              pointerEvents: open ? "auto" : "none",
               transitionDelay: open ? "150ms" : "0ms",
             }}
-            priority
-          />
-        </button>
+            title={pinned ? "Unpin sidebar" : "Pin sidebar open"}
+          >
+            {pinned ? <Pin className="h-3 w-3" fill="currentColor" /> : <PinOff className="h-3 w-3" />}
+          </button>
+        </div>
 
-        {/* Gold divider */}
-        <div className="mx-3 mb-2" style={{
+        {/* Accent divider */}
+        <div className="mx-3 mb-1.5" style={{
           height: 1,
-          background: "linear-gradient(90deg, transparent, var(--primary) 50%, transparent)",
-          opacity: 0.25,
+          background: `linear-gradient(90deg, transparent, ${accent} 50%, transparent)`,
+          opacity: 0.3,
         }} />
 
         {/* Nav */}
@@ -135,29 +192,25 @@ export function AppShell({
               <button
                 key={item.id}
                 onClick={() => router.push(item.href)}
-                className={`relative flex items-center gap-3 rounded-lg cursor-pointer overflow-hidden group ${
-                  on ? activeColor : "hover:bg-white/8 text-white/50 hover:text-white/90"
+                className={`relative flex items-center rounded-lg cursor-pointer overflow-hidden group ${
+                  on ? "text-white" : "hover:bg-white/8 text-white/50 hover:text-white/90"
                 }`}
                 style={{
-                  height: 38,
-                  paddingLeft: open ? 12 : 0,
-                  justifyContent: open ? "flex-start" : "center",
-                  transition: "padding-left 500ms cubic-bezier(0.32, 0.72, 0, 1), background-color 200ms ease, color 200ms ease",
+                  height: 34,
+                  background: on
+                    ? `linear-gradient(135deg, ${accent}, color-mix(in oklab, ${accent} 65%, black))`
+                    : undefined,
+                  boxShadow: on ? `0 2px 10px -2px ${accent}66` : undefined,
+                  transition: "background-color 200ms ease, color 200ms ease, box-shadow 200ms ease",
                 }}
                 title={open ? undefined : item.label}
               >
-                <Icon className={`h-[16px] w-[16px] shrink-0 transition-transform duration-200 ${on ? "" : "group-hover:scale-110"}`} />
-                <span
-                  className={`text-sm font-medium whitespace-nowrap ${on ? "text-white" : "text-white/50 group-hover:text-white/90"}`}
-                  style={{
-                    opacity: open ? 1 : 0,
-                    transform: open ? "translateX(0)" : "translateX(-8px)",
-                    transition: "opacity 350ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1), color 200ms ease",
-                    transitionDelay: open ? "150ms" : "0ms",
-                  }}
-                >
-                  {item.label}
+                <span className="flex items-center justify-center shrink-0" style={{ width: ICON_COL, height: 34 }}>
+                  <Icon className={`h-[16px] w-[16px] shrink-0 transition-transform duration-200 ${on ? "" : "group-hover:scale-110"}`} />
                 </span>
+                <NavLabel open={open} className="text-sm font-medium">
+                  {item.label}
+                </NavLabel>
                 {on && (
                   <span
                     className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] rounded-r-full bg-white"
@@ -169,95 +222,59 @@ export function AppShell({
           })}
         </nav>
 
-        {/* Gold divider */}
-        <div className="mx-3 mt-2 mb-1" style={{
+        {/* Accent divider */}
+        <div className="mx-3 mt-1.5 mb-1" style={{
           height: 1,
-          background: "linear-gradient(90deg, transparent, var(--primary) 50%, transparent)",
-          opacity: 0.15,
+          background: `linear-gradient(90deg, transparent, ${accent} 50%, transparent)`,
+          opacity: 0.18,
         }} />
 
         {/* Bottom */}
         <div className="flex flex-col gap-0.5 px-2 pb-2">
           <button
             onClick={toggle}
-            className="flex items-center gap-3 rounded-lg cursor-pointer overflow-hidden hover:bg-white/10 text-white/50 hover:text-white/90 group"
-            style={{
-              height: 34,
-              paddingLeft: open ? 12 : 0,
-              justifyContent: open ? "flex-start" : "center",
-              transition: "padding-left 500ms cubic-bezier(0.32, 0.72, 0, 1), background-color 200ms ease, color 200ms ease",
-            }}
+            className="flex items-center rounded-lg cursor-pointer overflow-hidden hover:bg-white/10 text-white/50 hover:text-white/90 group"
+            style={{ height: 32 }}
             title={open ? undefined : "Toggle theme"}
           >
-            {theme === "dark" ? <Sun className="h-[16px] w-[16px] shrink-0 group-hover:scale-110 transition-transform" /> : <Moon className="h-[16px] w-[16px] shrink-0 group-hover:scale-110 transition-transform" />}
-            <span
-              className="text-xs font-medium whitespace-nowrap text-white/50 group-hover:text-white/90"
-              style={{
-                opacity: open ? 1 : 0,
-                transform: open ? "translateX(0)" : "translateX(-8px)",
-                transition: "opacity 350ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1)",
-                transitionDelay: open ? "150ms" : "0ms",
-              }}
-            >
-              {theme === "dark" ? "Light mode" : "Dark mode"}
+            <span className="flex items-center justify-center shrink-0" style={{ width: ICON_COL, height: 32 }}>
+              {theme === "dark" ? <Sun className="h-[16px] w-[16px] shrink-0 group-hover:scale-110 transition-transform" /> : <Moon className="h-[16px] w-[16px] shrink-0 group-hover:scale-110 transition-transform" />}
             </span>
+            <NavLabel open={open} className="text-xs font-medium">
+              {theme === "dark" ? "Light mode" : "Dark mode"}
+            </NavLabel>
           </button>
           <button
             onClick={() => {
               clearUser();
               router.replace("/");
             }}
-            className="flex items-center gap-3 rounded-lg hover:bg-red-500/20 cursor-pointer overflow-hidden text-white/50 hover:text-red-300 group"
-            style={{
-              height: 34,
-              paddingLeft: open ? 12 : 0,
-              justifyContent: open ? "flex-start" : "center",
-              transition: "padding-left 500ms cubic-bezier(0.32, 0.72, 0, 1), background-color 200ms ease, color 200ms ease",
-            }}
+            className="flex items-center rounded-lg hover:bg-red-500/20 cursor-pointer overflow-hidden text-white/50 hover:text-red-300 group"
+            style={{ height: 32 }}
             title={open ? undefined : "Sign out"}
           >
-            <LogOut className="h-[16px] w-[16px] shrink-0 group-hover:scale-110 transition-transform" />
-            <span
-              className="text-xs font-medium whitespace-nowrap text-white/50 group-hover:text-red-300"
-              style={{
-                opacity: open ? 1 : 0,
-                transform: open ? "translateX(0)" : "translateX(-8px)",
-                transition: "opacity 350ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1)",
-                transitionDelay: open ? "150ms" : "0ms",
-              }}
-            >
-              Sign out
+            <span className="flex items-center justify-center shrink-0" style={{ width: ICON_COL, height: 32 }}>
+              <LogOut className="h-[16px] w-[16px] shrink-0 group-hover:scale-110 transition-transform" />
             </span>
+            <NavLabel open={open} className="text-xs font-medium group-hover:text-red-300">
+              Sign out
+            </NavLabel>
           </button>
 
-          <div
-            className="flex items-center gap-3 mt-1.5 overflow-hidden"
-            style={{
-              paddingLeft: open ? 4 : 0,
-              justifyContent: open ? "flex-start" : "center",
-              transition: "padding-left 500ms cubic-bezier(0.32, 0.72, 0, 1)",
-            }}
-          >
-            <div
-              className="w-7 h-7 rounded-full grid place-items-center font-bold text-[9px] uppercase shrink-0 ring-2 ring-white/15"
-              style={{ backgroundColor: deptCfg.accent, color: "#1a1208", boxShadow: `0 0 8px ${deptCfg.accent}44` }}
-              title={`${user.full_name} · ${deptCfg.label}`}
-            >
-              {user.full_name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
-            </div>
-            <div
-              className="min-w-0"
-              style={{
-                opacity: open ? 1 : 0,
-                transform: open ? "translateX(0)" : "translateX(-8px)",
-                transition: "opacity 350ms cubic-bezier(0.32, 0.72, 0, 1), transform 500ms cubic-bezier(0.32, 0.72, 0, 1)",
-                transitionDelay: open ? "150ms" : "0ms",
-                pointerEvents: open ? "auto" : "none",
-              }}
-            >
+          <div className="flex items-center mt-1.5" style={{ height: 30 }}>
+            <span className="flex items-center justify-center shrink-0" style={{ width: ICON_COL, height: 30 }}>
+              <div
+                className="w-7 h-7 rounded-full grid place-items-center font-bold text-[9px] uppercase shrink-0 ring-2 ring-white/15"
+                style={{ backgroundColor: accent, color: "#1a1208", boxShadow: `0 0 8px ${accent}44` }}
+                title={`${user.full_name} · ${deptCfg.label}`}
+              >
+                {user.full_name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
+              </div>
+            </span>
+            <NavLabel open={open} className="min-w-0">
               <div className="text-xs font-semibold text-white/85 truncate">{user.full_name}</div>
               <div className="text-[10px] text-white/45 truncate">{deptCfg.label}</div>
-            </div>
+            </NavLabel>
           </div>
         </div>
       </aside>
