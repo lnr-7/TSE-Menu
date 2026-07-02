@@ -10,7 +10,7 @@ export const loginSchema = z.object({
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 
-export type Department = "sales" | "kitchen_production" | "stores";
+export type Department = "sales" | "kitchen_production" | "stores" | "services";
 
 export interface StaffUser {
   id: string;
@@ -47,6 +47,12 @@ export const DEPARTMENT_CONFIG: Record<
     slug: "stores",
     accent: "#27AE60",
     icon: "Package",
+  },
+  services: {
+    label: "Services",
+    slug: "services",
+    accent: "#8E44AD",
+    icon: "Users",
   },
 };
 
