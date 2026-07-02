@@ -8,6 +8,7 @@ import { AppShell } from "@/components/erp/app-shell";
 import { SalesDashboard } from "@/components/erp/dashboards/sales-dashboard";
 import { ChefDashboard } from "@/components/erp/dashboards/chef-dashboard";
 import { StoresDashboard } from "@/components/erp/dashboards/stores-dashboard";
+import { ServicesDashboard } from "@/components/erp/dashboards/services-dashboard";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -30,6 +31,7 @@ export default function DashboardPage() {
       {user.department === "sales" && <SalesDashboard user={user} />}
       {user.department === "kitchen_production" && <ChefDashboard user={user} />}
       {user.department === "stores" && <StoresDashboard user={user} />}
+      {user.department === "services" && <ServicesDashboard user={user} />}
     </AppShell>
   );
 }
