@@ -15,6 +15,7 @@ const DEFAULT_TAB_BY_DEPT: Record<Department, string> = {
   sales: "sales",
   kitchen_production: "prod",
   stores: "stores",
+  services: "sales",
 };
 
 export default function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
