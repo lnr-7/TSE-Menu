@@ -184,7 +184,7 @@ export function AppShell({
         }} />
 
         {/* Nav */}
-        <nav className="flex-1 flex flex-col gap-0.5 px-2">
+        <nav className="flex-1 flex flex-col gap-1 px-2">
           {NAV.map((item) => {
             const Icon = item.icon;
             const on = item.match(pathname);
@@ -192,31 +192,41 @@ export function AppShell({
               <button
                 key={item.id}
                 onClick={() => router.push(item.href)}
-                className={`relative flex items-center rounded-lg cursor-pointer overflow-hidden group ${
-                  on ? "text-white" : "hover:bg-white/8 text-white/50 hover:text-white/90"
+                className={`relative flex items-center rounded-lg cursor-pointer group ${
+                  on ? "text-white" : "text-white/45 hover:text-white/90"
                 }`}
                 style={{
                   height: 34,
-                  background: on
-                    ? `linear-gradient(135deg, ${accent}, color-mix(in oklab, ${accent} 65%, black))`
-                    : undefined,
-                  boxShadow: on ? `0 2px 10px -2px ${accent}66` : undefined,
-                  transition: "background-color 200ms ease, color 200ms ease, box-shadow 200ms ease",
+                  background: on ? `color-mix(in oklab, ${accent} 13%, transparent)` : undefined,
+                  transition: "background-color 200ms ease, color 200ms ease",
                 }}
                 title={open ? undefined : item.label}
               >
-                <span className="flex items-center justify-center shrink-0" style={{ width: ICON_COL, height: 34 }}>
-                  <Icon className={`h-[16px] w-[16px] shrink-0 transition-transform duration-200 ${on ? "" : "group-hover:scale-110"}`} />
+                <span className="relative flex items-center justify-center shrink-0" style={{ width: ICON_COL, height: 34 }}>
+                  {on ? (
+                    <span
+                      className="absolute rounded-full"
+                      style={{
+                        width: 27,
+                        height: 27,
+                        background: `linear-gradient(135deg, ${accent}, color-mix(in oklab, ${accent} 68%, black))`,
+                        boxShadow: `0 2px 7px -1px ${accent}80`,
+                      }}
+                    />
+                  ) : (
+                    <span
+                      className="absolute rounded-full bg-white/10 scale-0 group-hover:scale-100 transition-transform duration-200"
+                      style={{ width: 27, height: 27 }}
+                    />
+                  )}
+                  <Icon
+                    className="relative h-[15px] w-[15px] shrink-0 transition-transform duration-200 group-hover:scale-110"
+                    strokeWidth={on ? 2.25 : 2}
+                  />
                 </span>
-                <NavLabel open={open} className="text-sm font-medium">
+                <NavLabel open={open} className="relative text-sm font-medium">
                   {item.label}
                 </NavLabel>
-                {on && (
-                  <span
-                    className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] rounded-r-full bg-white"
-                    style={{ height: 18 }}
-                  />
-                )}
               </button>
             );
           })}
@@ -233,12 +243,16 @@ export function AppShell({
         <div className="flex flex-col gap-0.5 px-2 pb-2">
           <button
             onClick={toggle}
-            className="flex items-center rounded-lg cursor-pointer overflow-hidden hover:bg-white/10 text-white/50 hover:text-white/90 group"
+            className="flex items-center rounded-lg cursor-pointer text-white/45 hover:text-white/90 group"
             style={{ height: 32 }}
             title={open ? undefined : "Toggle theme"}
           >
-            <span className="flex items-center justify-center shrink-0" style={{ width: ICON_COL, height: 32 }}>
-              {theme === "dark" ? <Sun className="h-[16px] w-[16px] shrink-0 group-hover:scale-110 transition-transform" /> : <Moon className="h-[16px] w-[16px] shrink-0 group-hover:scale-110 transition-transform" />}
+            <span className="relative flex items-center justify-center shrink-0" style={{ width: ICON_COL, height: 32 }}>
+              <span
+                className="absolute rounded-full bg-white/10 scale-0 group-hover:scale-100 transition-transform duration-200"
+                style={{ width: 27, height: 27 }}
+              />
+              {theme === "dark" ? <Sun className="relative h-[15px] w-[15px] shrink-0 group-hover:scale-110 transition-transform" /> : <Moon className="relative h-[15px] w-[15px] shrink-0 group-hover:scale-110 transition-transform" />}
             </span>
             <NavLabel open={open} className="text-xs font-medium">
               {theme === "dark" ? "Light mode" : "Dark mode"}
@@ -249,12 +263,16 @@ export function AppShell({
               clearUser();
               router.replace("/");
             }}
-            className="flex items-center rounded-lg hover:bg-red-500/20 cursor-pointer overflow-hidden text-white/50 hover:text-red-300 group"
+            className="flex items-center rounded-lg cursor-pointer text-white/45 hover:text-red-300 group"
             style={{ height: 32 }}
             title={open ? undefined : "Sign out"}
           >
-            <span className="flex items-center justify-center shrink-0" style={{ width: ICON_COL, height: 32 }}>
-              <LogOut className="h-[16px] w-[16px] shrink-0 group-hover:scale-110 transition-transform" />
+            <span className="relative flex items-center justify-center shrink-0" style={{ width: ICON_COL, height: 32 }}>
+              <span
+                className="absolute rounded-full bg-red-500/15 scale-0 group-hover:scale-100 transition-transform duration-200"
+                style={{ width: 27, height: 27 }}
+              />
+              <LogOut className="relative h-[15px] w-[15px] shrink-0 group-hover:scale-110 transition-transform" />
             </span>
             <NavLabel open={open} className="text-xs font-medium group-hover:text-red-300">
               Sign out
