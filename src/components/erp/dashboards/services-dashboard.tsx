@@ -244,8 +244,9 @@ export function ServicesDashboard({ user }: { user: StaffUser }) {
                 key={req.eventId}
                 onClick={() => setSelected(req)}
                 spotlightColor="rgba(142, 68, 173, 0.20)"
-                className="text-left bg-card border border-border rounded-xl p-4 hover:border-[#8E44AD]/50 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer card-lift group"
+                className="text-left bg-card border border-border rounded-xl p-4 hover:border-[#8E44AD]/60 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#8E44AD]/10 transition-all duration-300 cursor-pointer card-lift group"
               >
+                <span className="absolute top-0 left-0 right-0 h-[2.5px] z-[2] bg-gradient-to-r from-transparent via-[#8E44AD] to-transparent opacity-0 group-hover:opacity-70 transition-opacity duration-300" />
                 <div className="min-w-0 pr-4">
                   <div className="font-bold text-foreground leading-tight truncate group-hover:text-[#8E44AD] transition-colors duration-200">
                     {req.eventName}
@@ -387,8 +388,8 @@ export function ServicesDashboard({ user }: { user: StaffUser }) {
 
 function StatRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-foreground/3 rounded-lg px-3 py-2">
-      <div className="text-[9px] uppercase tracking-wide text-muted-foreground font-bold">{label}</div>
+    <div className="bg-secondary border border-border/70 rounded-lg px-3 py-2 hover:border-[#8E44AD]/40 transition-colors duration-200">
+      <div className="text-[9px] uppercase tracking-wide text-foreground/50 font-bold">{label}</div>
       <div className="font-mono font-bold text-sm text-foreground mt-0.5">{value}</div>
     </div>
   );

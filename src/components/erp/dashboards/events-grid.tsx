@@ -48,7 +48,7 @@ export function EventsGrid({
         {!hideCreateCta && (
           <button
             onClick={() => router.push("/event/new")}
-            className="mt-6 inline-flex items-center gap-2 bg-brand text-white hover:bg-brand-dark transition-all duration-300 px-5 py-2.5 rounded-lg shadow-lg shadow-brand/25 hover:shadow-brand/35 hover:-translate-y-0.5 text-sm font-bold cursor-pointer"
+            className="mt-6 inline-flex items-center gap-2 bg-gradient-to-b from-brand-light to-brand text-white hover:from-brand hover:to-brand-dark transition-all duration-300 px-5 py-2.5 rounded-lg shadow-lg shadow-brand/30 hover:shadow-brand/45 hover:-translate-y-0.5 text-sm font-bold cursor-pointer ring-1 ring-white/20"
           >
             <Plus className="h-4 w-4" /> Create First Event
           </button>
@@ -85,8 +85,9 @@ export function EventsGrid({
             key={e.id}
             onClick={() => router.push(`/event/${e.id}${hash}`)}
             spotlightColor="rgba(239, 151, 0, 0.20)"
-            className="text-left bg-card border border-border rounded-xl p-4 hover:border-brand/50 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer card-lift group"
+            className="text-left bg-card border border-border rounded-xl p-4 hover:border-brand/60 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand/10 transition-all duration-300 cursor-pointer card-lift group"
           >
+            <span className="absolute top-0 left-0 right-0 h-[2.5px] z-[2] bg-gradient-to-r from-transparent via-brand to-transparent opacity-0 group-hover:opacity-70 transition-opacity duration-300" />
             <span
               className={`absolute top-3.5 right-3.5 h-2 w-2 rounded-full z-[2] ${statusColor} ${statusGlow}`}
               title={e.status}
@@ -107,10 +108,10 @@ export function EventsGrid({
               </span>
             </div>
             <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-border/60">
-              <span className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-bold">
+              <span className="text-[10px] uppercase tracking-[0.15em] text-brand-text dark:text-muted-foreground font-bold">
                 {e.category}
               </span>
-              <span className="font-mono font-bold text-sm text-brand">{inr0(costPerPax)}</span>
+              <span className="font-mono font-bold text-[15px] text-brand drop-shadow-sm">{inr0(costPerPax)}</span>
             </div>
           </SpotlightCard>
         );

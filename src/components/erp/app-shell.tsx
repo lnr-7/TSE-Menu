@@ -332,10 +332,10 @@ export function AppHeader({
       </div>
       {/* Gold accent line */}
       <div style={{
-        height: 1,
+        height: 2,
         background: "linear-gradient(90deg, transparent, var(--primary) 30%, var(--primary) 70%, transparent)",
-        opacity: 0.18,
-        marginTop: -1,
+        opacity: 0.35,
+        marginTop: -2,
       }} />
     </header>
   );
